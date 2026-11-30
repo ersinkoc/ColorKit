@@ -1,13 +1,13 @@
 import type { ColorInput, HsvaColor } from '../types.js'
-import { parseColor } from '../core/parse.js'
-import { rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
+import { toColor } from '../core/parse.js'
+import { rgbToHsvRaw as rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
 import { ColorClass } from '../core/color.js'
 
 /**
  * Get split complementary colors (base + 2 colors adjacent to complement)
  */
 export function getSplitComplementary(color: ColorInput): ColorClass[] {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const rgb = c.toRgb()
   const hsv = rgbToHsv(rgb)
 

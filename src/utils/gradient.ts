@@ -1,4 +1,4 @@
-import type { ColorInput, GradientStop, GradientOptions, Gradient } from '../types.js'
+import type { GradientStop, GradientOptions, Gradient } from '../types.js'
 import { parseColor } from '../core/parse.js'
 
 /**
@@ -29,33 +29,81 @@ export function createGradient(
 
 /**
  * Parse a CSS gradient string
+ * Supports `linear-gradient(<angle>deg | to <side>, stops...)` and
+ * `radial-gradient([shape/size,] stops...)`. Stops may use functional colors
+ * such as `rgb(255, 0, 0) 50%`. Runs in linear time on any input.
  */
 export function parseGradient(css: string): Gradient | null {
-  const linearMatch = css.match(/linear-gradient\((\d+)deg,\s*(.+)\)/)
-  const radialMatch = css.match(/radial-gradient\((.+)\)/)
+  const trimmed = css.trim()
+  const open = trimmed.indexOf('(')
+  if (open === -1 || !trimmed.endsWith(')')) return null
 
-  if (linearMatch) {
-    const angle = parseInt(linearMatch[1]!, 10)
-    const stops = parseStops(linearMatch[2]!)
-    return { type: 'linear', angle, stops }
+  const name = trimmed.slice(0, open).trim().toLowerCase()
+  if (name !== 'linear-gradient' && name !== 'radial-gradient') return null
+
+  const args = splitTopLevel(trimmed.slice(open + 1, -1))
+  if (!args || args.length === 0) return null
+
+  if (name === 'linear-gradient') {
+    let angle = 180 // CSS default: "to bottom"
+    const first = args[0]!
+    const deg = /^(-?\d+(?:\.\d+)?)deg$/i.exec(first)
+    if (deg) {
+      angle = parseFloat(deg[1]!)
+      args.shift()
+    } else if (/^to\s/i.test(first)) {
+      const side = first.slice(2).trim().toLowerCase()
+      const sides: Record<string, number> = { top: 0, right: 90, bottom: 180, left: 270 }
+      if (!Object.prototype.hasOwnProperty.call(sides, side)) return null
+      angle = sides[side]!
+      args.shift()
+    }
+    return { type: 'linear', angle, stops: parseStops(args) }
   }
 
-  if (radialMatch) {
-    const stops = parseStops(radialMatch[1]!)
-    return { type: 'radial', angle: 0, stops }
-  }
-
-  return null
+  // radial: drop a leading shape/size/position argument (e.g. "circle")
+  if (args[0] && !parseColor(splitStop(args[0]).color)) args.shift()
+  return { type: 'radial', angle: 0, stops: parseStops(args) }
 }
 
-function parseStops(stopsStr: string): Array<{ color: string; position: number }> {
-  return stopsStr.split(',').map(stop => {
-    const parts = stop.trim().split(/\s+/)
-    const color = parts[0]!
-    const position = parts[1] !== undefined ? parseFloat(parts[1]) : 0
-    return {
-      color,
-      position
+/** Split on commas that are not inside parentheses. */
+function splitTopLevel(input: string): string[] | null {
+  const parts: string[] = []
+  let depth = 0
+  let current = ''
+  for (const ch of input) {
+    if (ch === '(') depth++
+    else if (ch === ')') {
+      depth--
+      if (depth < 0) return null
     }
+    if (ch === ',' && depth === 0) {
+      parts.push(current.trim())
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+  if (depth !== 0) return null
+  parts.push(current.trim())
+  return parts.filter(part => part !== '')
+}
+
+/** Split "<color> [<position>%]" where the color may contain spaces, e.g. "rgb(0 0 0) 50%". */
+function splitStop(stop: string): { color: string; position: number | undefined } {
+  const lastSpace = stop.lastIndexOf(' ')
+  if (lastSpace !== -1) {
+    const tail = stop.slice(lastSpace + 1)
+    if (/^-?\d+(?:\.\d+)?%?$/.test(tail)) {
+      return { color: stop.slice(0, lastSpace).trim(), position: parseFloat(tail) }
+    }
+  }
+  return { color: stop, position: undefined }
+}
+
+function parseStops(stops: string[]): Array<{ color: string; position: number }> {
+  return stops.map(stop => {
+    const { color, position } = splitStop(stop)
+    return { color, position: position ?? 0 }
   })
 }

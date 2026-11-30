@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { randomColor, randomHex, randomPalette } from '../../src/utils/random.js'
-import { ColorClass } from '../../src/core/color.js'
+import { ColorClass, color } from '../../src/core/color.js'
 
 describe('randomColor', () => {
   it('should generate a valid color', () => {
@@ -49,10 +49,7 @@ describe('randomHex', () => {
 
   it('should generate valid colors', () => {
     const hex = randomHex()
-    const color = new ColorClass(0, 0, 0)
-    // Verify the HEX is valid by creating a new ColorClass
-    const parsed = new ColorClass(0, 0, 0)
-    expect(parsed).toBeInstanceOf(ColorClass)
+    expect(color(hex)).toBeInstanceOf(ColorClass)
     expect(hex).toMatch(/^#[0-9a-f]{6}$/i)
   })
 })

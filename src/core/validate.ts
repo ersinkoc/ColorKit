@@ -1,4 +1,4 @@
-import type { ColorInput, ColorFormat } from '../types.js'
+import type { ColorFormat } from '../types.js'
 import { parseColor, detectFormat } from './parse.js'
 import { ColorClass } from './color.js'
 

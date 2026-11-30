@@ -5,9 +5,11 @@ import type {
   PickerEvent,
   PickerEventHandler,
   ColorInput,
+  ColorFormat,
   HsvaColor
 } from '../types.js'
-import { parseColor, ColorClass } from '../core/index.js'
+import { ColorClass } from '../core/color.js'
+import { parseColor, toColor } from '../core/parse.js'
 import { rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
 
 /**
@@ -16,7 +18,8 @@ import { rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
 export class ColorPicker {
   private _config: ColorPickerConfig
   private _state: ColorPickerState
-  private _listeners: Map<string, Set<any>>
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- handlers have per-event signatures
+  private _listeners: Map<string, Set<Function>>
   private _container: HTMLElement | null = null
   private _isDragging = false
   private _dragArea: 'saturation' | 'hue' | 'alpha' | null = null
@@ -27,7 +30,7 @@ export class ColorPicker {
 
     // Initialize state
     const defaultColor = this._config.value || this._config.defaultValue || '#ff0000'
-    const color = parseColor(defaultColor)!
+    const color = toColor(defaultColor)
 
     const rgb = color.toRgb()
     const hsv = rgbToHsv(rgb)
@@ -76,7 +79,7 @@ export class ColorPicker {
       this._listeners.set(event, new Set())
     }
     this._listeners.get(event)!.add(callback)
-    return () => this.off(event, callback as any)
+    return () => this._listeners.get(event)?.delete(callback)
   }
 
   // ============ VALUE ============
@@ -130,8 +133,10 @@ export class ColorPicker {
 
     switch (area) {
       case 'saturation':
-        this.setSaturation(x * 100)
-        this.setBrightness((1 - y) * 100)
+        // Update both channels before emitting a single change
+        this._state.saturation = x * 100
+        this._state.brightness = (1 - y) * 100
+        this.updateColorFromHsv()
         break
       case 'hue':
         this.setHue(x * 360)
@@ -149,7 +154,7 @@ export class ColorPicker {
   }
 
   setInputFormat(format: string): void {
-    this._state.inputFormat = format as any
+    this._state.inputFormat = format as ColorFormat
   }
 
   parseInput(): void {
@@ -162,15 +167,15 @@ export class ColorPicker {
   // ============ EYE DROPPER ============
 
   isEyeDropperSupported(): boolean {
-    return typeof (window as any).EyeDropper !== 'undefined'
+    return typeof window !== 'undefined' && typeof (window as unknown as { EyeDropper?: unknown }).EyeDropper !== 'undefined'
   }
 
   async pickFromScreen(): Promise<ReturnType<typeof parseColor> | null> {
     if (!this.isEyeDropperSupported()) return null
 
     try {
-      const eyeDropper = new (window as any).EyeDropper()
-      const result = await eyeDropper.open()
+      const EyeDropperCtor = (window as unknown as { EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> } }).EyeDropper
+      const result = await new EyeDropperCtor().open()
       const color = parseColor(result.sRGBHex)
       if (color) {
         this.setValue(color)
@@ -195,7 +200,7 @@ export class ColorPicker {
     this._listeners.get(event)?.delete(handler)
   }
 
-  emit<E extends PickerEvent>(event: E, ...args: any[]): void {
+  emit<E extends PickerEvent>(event: E, ...args: unknown[]): void {
     this._listeners.get(event)?.forEach(handler => handler(...args))
   }
 

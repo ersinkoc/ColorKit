@@ -1,13 +1,13 @@
 import type { ColorInput, HslaColor } from '../types.js'
-import { parseColor } from '../core/parse.js'
-import { rgbToHsl, hslToRgb } from '../conversion/hsl.js'
+import { toColor } from '../core/parse.js'
+import { rgbToHslRaw as rgbToHsl, hslToRgb } from '../conversion/hsl.js'
 import { ColorClass } from '../core/color.js'
 
 /**
  * Get monochromatic colors (variations in lightness/saturation)
  */
 export function getMonochromatic(color: ColorInput, count: number): ColorClass[] {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const rgb = c.toRgb()
   const hsl = rgbToHsl(rgb)
 

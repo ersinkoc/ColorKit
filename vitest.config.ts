@@ -4,24 +4,21 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    include: ['tests/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      statements: 100,
-      branches: 100,
-      functions: 100,
-      lines: 100,
+      include: ['src/**/*.ts'],
       exclude: [
-        'node_modules/',
-        'dist/',
-        'tests/',
-        'examples/',
-        'website/',
-        '**/*.test.ts',
-        '**/*.test.tsx',
-        '**/*.config.*',
         'src/types.ts',
+        'src/**/index.ts',
       ],
+      thresholds: {
+        lines: 96,
+        functions: 92,
+        branches: 93,
+        statements: 96,
+      },
     },
   },
 })

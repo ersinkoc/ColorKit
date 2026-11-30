@@ -9,17 +9,17 @@ describe('getMonochromatic', () => {
 
   it('first color is the original', () => {
     const colors = getMonochromatic('#ff0000', 2)
-    expect(colors[0].toHex()).toBe('#ff0000')
+    expect(colors[0]!.toHex()).toBe('#ff0000')
   })
 
   it('works with different input formats', () => {
     const colors = getMonochromatic('rgb(255, 0, 0)', 3)
-    expect(colors[0].toHex()).toBe('#ff0000')
+    expect(colors[0]!.toHex()).toBe('#ff0000')
   })
 
   it('preserves alpha', () => {
     const colors = getMonochromatic('rgba(255, 0, 0, 0.5)', 2)
-    expect(colors[0].alpha()).toBe(0.5)
+    expect(colors[0]!.alpha()).toBe(0.5)
   })
 
   it('generates different lightness variations', () => {

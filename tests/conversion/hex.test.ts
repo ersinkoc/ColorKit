@@ -20,13 +20,13 @@ describe('hexToRgb', () => {
 
   it('should parse 8-digit HEX with alpha', () => {
     expect(hexToRgb('#ffffff00')).toEqual({ r: 255, g: 255, b: 255, a: 0 })
-    expect(hexToRgb('#ffffff80')).toEqual({ r: 255, g: 255, b: 255, a: 0.5 })
+    expect(hexToRgb('#ffffff80')).toEqual({ r: 255, g: 255, b: 255, a: 0.502 })
     expect(hexToRgb('#ffffffff')).toEqual({ r: 255, g: 255, b: 255, a: 1 })
   })
 
   it('should parse 4-digit HEX with alpha', () => {
     expect(hexToRgb('#fff0')).toEqual({ r: 255, g: 255, b: 255, a: 0 })
-    expect(hexToRgb('#fff8')).toEqual({ r: 255, g: 255, b: 255, a: 0.53 })
+    expect(hexToRgb('#fff8')).toEqual({ r: 255, g: 255, b: 255, a: 0.533 })
   })
 
   it('should handle uppercase and lowercase', () => {

@@ -9,7 +9,7 @@ describe('getSplitComplementary', () => {
 
   it('first color is the original', () => {
     const colors = getSplitComplementary('#ff0000')
-    expect(colors[0].toHex()).toBe('#ff0000')
+    expect(colors[0]!.toHex()).toBe('#ff0000')
   })
 
   it('returns colors at 150° and 210° from original', () => {

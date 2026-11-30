@@ -11,7 +11,7 @@ describe('getComplementary', () => {
     expect(complementary).toHaveLength(1)
     expect(complementary[0]).toBeInstanceOf(ColorClass)
 
-    const hsl = complementary[0].toHsl()
+    const hsl = complementary[0]!.toHsl()
     expect(hsl.h).toBe(180) // Cyan
   })
 
@@ -29,7 +29,7 @@ describe('getComplementary', () => {
     const color = new ColorClass(0, 0, 255) // Blue (hue 240)
     const complementary = getComplementary(color)
 
-    const hsl = complementary[0].toHsl()
+    const hsl = complementary[0]!.toHsl()
     expect(hsl.h).toBe(60) // Yellow
   })
 
@@ -37,7 +37,7 @@ describe('getComplementary', () => {
     const color = new ColorClass(255, 0, 0) // 100% saturated
     const complementary = getComplementary(color)
 
-    const hsl = complementary[0].toHsl()
+    const hsl = complementary[0]!.toHsl()
     expect(hsl.s).toBe(100)
   })
 
@@ -45,7 +45,7 @@ describe('getComplementary', () => {
     const color = new ColorClass(255, 0, 0) // 50% lightness
     const complementary = getComplementary(color)
 
-    const hsl = complementary[0].toHsl()
+    const hsl = complementary[0]!.toHsl()
     expect(hsl.l).toBe(50)
   })
 
@@ -53,6 +53,6 @@ describe('getComplementary', () => {
     const color = new ColorClass(255, 0, 0, 0.5)
     const complementary = getComplementary(color)
 
-    expect(complementary[0].alpha()).toBe(0.5)
+    expect(complementary[0]!.alpha()).toBe(0.5)
   })
 })

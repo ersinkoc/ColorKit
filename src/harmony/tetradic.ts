@@ -1,13 +1,13 @@
 import type { ColorInput, HsvaColor } from '../types.js'
-import { parseColor } from '../core/parse.js'
-import { rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
+import { toColor } from '../core/parse.js'
+import { rgbToHsvRaw as rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
 import { ColorClass } from '../core/color.js'
 
 /**
  * Get tetradic colors (4 colors, 90° apart)
  */
 export function getTetradic(color: ColorInput): ColorClass[] {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const rgb = c.toRgb()
   const hsv = rgbToHsv(rgb)
 

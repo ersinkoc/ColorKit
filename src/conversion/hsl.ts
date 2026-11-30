@@ -1,15 +1,32 @@
 import type { RgbColor, RgbaColor, HslColor, HslaColor } from '../types.js'
-import { clamp0100, clamp0360 } from '../utils/clamp.js'
+import { clamp0100, normalizeHue } from '../utils/clamp.js'
 import { roundTo1 } from '../utils/round.js'
 
 /**
  * Convert RGB to HSL
+ * Output is rounded for display: hue to whole degrees, saturation and
+ * lightness to one decimal. Use the unrounded internal variant for math.
  * @param rgb - RGB color
  */
 export function rgbToHsl(rgb: RgbColor): HslaColor {
-  let r = rgb.r / 255
-  let g = rgb.g / 255
-  let b = rgb.b / 255
+  const hsl = rgbToHslRaw(rgb)
+  return {
+    h: normalizeHue(Math.round(hsl.h)),
+    s: roundTo1(hsl.s),
+    l: roundTo1(hsl.l),
+    a: hsl.a
+  }
+}
+
+/**
+ * Convert RGB to HSL without rounding (internal; used by manipulations so
+ * that no-op edits such as `lighten(0)` return the exact input color).
+ * @internal
+ */
+export function rgbToHslRaw(rgb: RgbColor): HslaColor {
+  const r = rgb.r / 255
+  const g = rgb.g / 255
+  const b = rgb.b / 255
 
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
@@ -35,10 +52,10 @@ export function rgbToHsl(rgb: RgbColor): HslaColor {
   }
 
   return {
-    h: Math.round(clamp0360(h * 360)),
-    s: roundTo1(clamp0100(s * 100)),
-    l: roundTo1(clamp0100(l * 100)),
-    a: ('a' in rgb ? (rgb as RgbaColor).a : 1)
+    h: normalizeHue(h * 360),
+    s: clamp0100(s * 100),
+    l: clamp0100(l * 100),
+    a: ('a' in rgb && (rgb as RgbaColor).a !== undefined ? (rgb as RgbaColor).a : 1)
   }
 }
 
@@ -47,10 +64,10 @@ export function rgbToHsl(rgb: RgbColor): HslaColor {
  * @param hsl - HSL or HSLA color
  */
 export function hslToRgb(hsl: HslColor | HslaColor): RgbaColor {
-  const h = hsl.h / 360
-  const s = hsl.s / 100
-  const l = hsl.l / 100
-  const a = ('a' in hsl ? (hsl as HslaColor).a : 1) as number
+  const h = normalizeHue(hsl.h) / 360
+  const s = clamp0100(hsl.s) / 100
+  const l = clamp0100(hsl.l) / 100
+  const a = ('a' in hsl && (hsl as HslaColor).a !== undefined ? (hsl as HslaColor).a : 1)
 
   let r: number, g: number, b: number
 

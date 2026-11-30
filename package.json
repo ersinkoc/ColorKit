@@ -1,6 +1,6 @@
 {
   "name": "@oxog/colorkit",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Zero-dependency headless color picker and utilities with format conversion and accessibility",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -8,18 +8,32 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./core": {
-      "types": "./dist/core-entry.d.ts",
-      "import": "./dist/core-entry.js",
-      "require": "./dist/core-entry.cjs"
-    }
+      "import": {
+        "types": "./dist/core-entry.d.ts",
+        "default": "./dist/core-entry.js"
+      },
+      "require": {
+        "types": "./dist/core-entry.d.cts",
+        "default": "./dist/core-entry.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "workspaces": [
@@ -28,10 +42,14 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "vitest",
-    "test:coverage": "vitest --coverage",
-    "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:package": "node scripts/check-package.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "lint": "eslint src tests --max-warnings=0",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage",
+    "prepublishOnly": "npm run check && npm run build && npm run test:package",
     "website:dev": "cd website && npm run dev",
     "website:build": "npm run build && cd website && npm run build"
   },
@@ -57,15 +75,24 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ersinkoc/colorkit"
+    "url": "git+https://github.com/ersinkoc/ColorKit.git"
   },
-  "dependencies": {},
+  "bugs": {
+    "url": "https://github.com/ersinkoc/ColorKit/issues"
+  },
+  "homepage": "https://github.com/ersinkoc/ColorKit#readme",
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/culori": "^4.0.1",
+    "@types/node": "^20.19.43",
     "@types/react": "^18.3.0",
     "@vitest/coverage-v8": "^2.0.0",
+    "culori": "^4.0.2",
+    "eslint": "^9.39.5",
     "react": "^18.3.0",
     "tsup": "^8.0.0",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^2.0.0"
   },
   "engines": {

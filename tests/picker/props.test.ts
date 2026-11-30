@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Mock document and window before importing modules
 const mockDocument = {
@@ -205,7 +205,7 @@ describe('PropsGetters', () => {
     it('input blur handler works', () => {
       picker.setInputValue('#00ff00')
       const props = propsGetters.getInputProps()
-      props.onBlur()
+      props.onBlur({} as FocusEvent)
       expect(picker.getState().color.toHex()).toBe('#00ff00')
     })
 
@@ -228,7 +228,7 @@ describe('PropsGetters', () => {
   describe('preset handlers', () => {
     it('preset click works', () => {
       const props = propsGetters.getPresetProps('#00ff00')
-      props.onClick()
+      props.onClick({} as MouseEvent)
       expect(picker.getState().color.toHex()).toBe('#00ff00')
     })
 

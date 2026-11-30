@@ -1,7 +1,7 @@
 import type { ColorInput, WcagLevel, TextSize } from '../types.js'
 import { getContrast } from './contrast.js'
 import { getLuminance } from './luminance.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { ColorClass } from '../core/color.js'
 
 /**
@@ -35,7 +35,7 @@ function getMinimumRatio(level: WcagLevel, size: TextSize): number {
 export function getReadableColor(
   background: ColorInput
 ): ColorClass {
-  const bg = parseColor(background)!
+  const bg = toColor(background)
   const black = new ColorClass(0, 0, 0)
   const white = new ColorClass(255, 255, 255)
 

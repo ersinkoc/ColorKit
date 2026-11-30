@@ -16,7 +16,7 @@ describe('getAnalogous', () => {
     const colors = getAnalogous('#ff0000', { angle: 45 })
     expect(colors).toHaveLength(3)
     // Middle color should be the original
-    expect(colors[1].toHex()).toBe('#ff0000')
+    expect(colors[1]!.toHex()).toBe('#ff0000')
   })
 
   it('works with RGB object input', () => {

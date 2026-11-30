@@ -1,5 +1,6 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
+import { ColorClass } from '../core/color.js'
 import { mix } from '../mixing/mix.js'
 
 /**
@@ -9,14 +10,15 @@ export function generateScale(
   start: ColorInput,
   end: ColorInput,
   count: number
-): ReturnType<typeof parseColor>[] {
-  const c1 = parseColor(start)!
-  const c2 = parseColor(end)!
+): ColorClass[] {
+  const c1 = toColor(start)
+  const c2 = toColor(end)
 
   if (count < 2) return [c1]
 
-  const scale: ReturnType<typeof parseColor>[] = []
-  const step = 100 / (count - 1)
+  const scale: ColorClass[] = []
+  // mix() takes a 0-1 ratio
+  const step = 1 / (count - 1)
 
   for (let i = 0; i < count; i++) {
     scale.push(mix(c1, c2, step * i))

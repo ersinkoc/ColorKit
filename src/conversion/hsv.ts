@@ -1,15 +1,29 @@
 import type { RgbColor, RgbaColor, HsvColor, HsvaColor, HslColor, HslaColor } from '../types.js'
-import { clamp0100, clamp0360 } from '../utils/clamp.js'
+import { clamp0100, normalizeHue } from '../utils/clamp.js'
 import { roundTo1 } from '../utils/round.js'
 
 /**
- * Convert RGB to HSV
+ * Convert RGB to HSV (rounded to one decimal)
  * @param rgb - RGB color
  */
 export function rgbToHsv(rgb: RgbColor): HsvaColor {
-  let r = rgb.r / 255
-  let g = rgb.g / 255
-  let b = rgb.b / 255
+  const hsv = rgbToHsvRaw(rgb)
+  return {
+    h: normalizeHue(roundTo1(hsv.h)),
+    s: roundTo1(hsv.s),
+    v: roundTo1(hsv.v),
+    a: hsv.a
+  }
+}
+
+/**
+ * Convert RGB to HSV without rounding (internal)
+ * @internal
+ */
+export function rgbToHsvRaw(rgb: RgbColor): HsvaColor {
+  const r = rgb.r / 255
+  const g = rgb.g / 255
+  const b = rgb.b / 255
 
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
@@ -17,7 +31,7 @@ export function rgbToHsv(rgb: RgbColor): HsvaColor {
   const d = max - min
 
   let h = 0
-  let s = max === 0 ? 0 : d / max
+  const s = max === 0 ? 0 : d / max
 
   if (max !== min) {
     switch (max) {
@@ -34,10 +48,10 @@ export function rgbToHsv(rgb: RgbColor): HsvaColor {
   }
 
   return {
-    h: roundTo1(clamp0360(h * 360)),
-    s: roundTo1(clamp0100(s * 100)),
-    v: roundTo1(clamp0100(v * 100)),
-    a: ('a' in rgb ? (rgb as RgbaColor).a : 1)
+    h: normalizeHue(h * 360),
+    s: clamp0100(s * 100),
+    v: clamp0100(v * 100),
+    a: ('a' in rgb && (rgb as RgbaColor).a !== undefined ? (rgb as RgbaColor).a : 1)
   }
 }
 
@@ -46,10 +60,10 @@ export function rgbToHsv(rgb: RgbColor): HsvaColor {
  * @param hsv - HSV or HSVA color
  */
 export function hsvToRgb(hsv: HsvColor | HsvaColor): RgbaColor {
-  const h = hsv.h / 360
-  const s = hsv.s / 100
-  const v = hsv.v / 100
-  const a = ('a' in hsv ? (hsv as HsvaColor).a : 1) as number
+  const h = normalizeHue(hsv.h) / 360
+  const s = clamp0100(hsv.s) / 100
+  const v = clamp0100(hsv.v) / 100
+  const a = ('a' in hsv && (hsv as HsvaColor).a !== undefined ? (hsv as HsvaColor).a : 1)
 
   let r: number, g: number, b: number
 

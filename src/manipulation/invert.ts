@@ -1,5 +1,5 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { ColorClass } from '../core/color.js'
 import { spin } from './spin.js'
 
@@ -7,7 +7,7 @@ import { spin } from './spin.js'
  * Convert a color to grayscale
  */
 export function grayscale(color: ColorInput): ColorClass {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const avg = (c.red() + c.green() + c.blue()) / 3
   return new ColorClass(avg, avg, avg, c.alpha())
 }
@@ -16,7 +16,7 @@ export function grayscale(color: ColorInput): ColorClass {
  * Invert a color (255 - r, 255 - g, 255 - b)
  */
 export function invert(color: ColorInput): ColorClass {
-  const c = parseColor(color)!
+  const c = toColor(color)
   return new ColorClass(
     255 - c.red(),
     255 - c.green(),

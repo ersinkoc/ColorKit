@@ -1,12 +1,12 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { tint, shade } from '../mixing/tint.js'
 
 /**
  * Generate a Tailwind-style palette (50-950)
  */
 export function generateTailwindPalette(color: ColorInput): Record<number, string> {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const palette: Record<number, string> = {}
 
   // Tints (50-400)

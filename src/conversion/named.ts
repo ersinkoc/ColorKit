@@ -167,9 +167,10 @@ export const NAMED_COLORS: Record<string, number> = {
  * @param name - Color name (case-insensitive)
  */
 export function getNamedColor(name: string): RgbaColor | null {
-  const key = name.toLowerCase()
+  const key = name.trim().toLowerCase()
+  // Own keys only: 'constructor' / '__proto__' must not resolve to black
+  if (!Object.prototype.hasOwnProperty.call(NAMED_COLORS, key)) return null
   const value = NAMED_COLORS[key]
-
   if (value === undefined) return null
 
   // Handle transparent (special case)

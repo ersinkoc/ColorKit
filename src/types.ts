@@ -426,6 +426,7 @@ export type BlendMode =
 export interface PaletteOptions {
   tints?: number
   shades?: number
+  /** Reserved: currently ignored by `generatePalette()` (use `generateTones()`) */
   tones?: number
 }
 

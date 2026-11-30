@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { generatePalette } from '../../src/palette/generate.js'
 import { ColorClass } from '../../src/core/color.js'
+import { parseColor } from '../../src/core/parse.js'
 
 describe('generatePalette', () => {
   it('should generate a palette with default options', () => {
@@ -30,19 +31,15 @@ describe('generatePalette', () => {
     const color = new ColorClass(255, 0, 0)
     const palette = generatePalette(color)
 
-    // Base should be similar to input
-    const base = new ColorClass(255, 0, 0)
-    const palette500 = palette[500]
-    expect(palette500).toBeDefined()
+    // Base is the input color
+    expect(palette[500]).toBe('#ff0000')
   })
 
   it('should generate lighter tints', () => {
     const color = new ColorClass(100, 0, 0)
     const palette = generatePalette(color)
 
-    const c50 = new ColorClass(255, 0, 0)
-    const tint50 = palette[50]
-    expect(tint50).toBeDefined()
+    expect(parseColor(palette[50]!)!.lightness()).toBeGreaterThan(color.lightness())
   })
 
   it('should generate darker shades', () => {
@@ -55,9 +52,9 @@ describe('generatePalette', () => {
 
   it('should respect custom options', () => {
     const color = new ColorClass(255, 0, 0)
-    const palette = generatePalette(color, { count: 5 })
+    const palette = generatePalette(color, { tints: 3, shades: 3 })
 
-    // Should have fewer steps with custom count
-    expect(palette).toBeDefined()
+    // 3 tints (50-250), the base (500) and 3 shades (600, 700, 950)
+    expect(Object.keys(palette).map(Number).sort((a, b) => a - b)).toEqual([50, 150, 250, 500, 600, 700, 950])
   })
 })

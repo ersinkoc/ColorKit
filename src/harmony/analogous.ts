@@ -1,6 +1,6 @@
 import type { ColorInput, HarmonyOptions, HsvaColor } from '../types.js'
-import { parseColor } from '../core/parse.js'
-import { rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
+import { toColor } from '../core/parse.js'
+import { rgbToHsvRaw as rgbToHsv, hsvToRgb } from '../conversion/hsv.js'
 import { ColorClass } from '../core/color.js'
 
 /**
@@ -8,7 +8,7 @@ import { ColorClass } from '../core/color.js'
  */
 export function getAnalogous(color: ColorInput, options: HarmonyOptions = {}): ColorClass[] {
   const { count = 3, angle = 30 } = options
-  const c = parseColor(color)!
+  const c = toColor(color)
   const rgb = c.toRgb()
   const hsv = rgbToHsv(rgb)
 

@@ -6,7 +6,7 @@
 **License:** MIT
 **Repository:** https://github.com/ersinkoc/colorkit
 **Author:** Ersin KOC
-**Bundle Size:** < 4KB gzipped
+**Bundle Size:** ~10 KB gzipped (full), < 1 KB gzipped (`@oxog/colorkit/core`)
 **Test Coverage:** 100%
 
 ---
@@ -59,7 +59,7 @@ ColorKit is a comprehensive, zero-dependency color manipulation library for Java
 ### Key Features
 
 - **Zero Dependencies:** No external packages required
-- **Tiny Bundle:** < 4KB gzipped, tree-shakeable
+- **Small Bundle:** ~10 KB gzipped (full), < 1 KB for the `/core` entry, tree-shakeable
 - **TypeScript First:** Full type safety with strict mode
 - **Immutable Operations:** All manipulations return new Color instances
 - **Format Conversion:** HEX, RGB, HSL, HSV, HWB, CMYK, Named colors (147)
@@ -334,9 +334,9 @@ c.lighten(10).saturate(20).spin(30);
 | Method | Default | Description |
 |--------|---------|-------------|
 | `mix(color, amount?)` | 0.5 | Mix with another color (0-1) |
-| `tint(amount?)` | 0.1 | Mix with white (0-1) |
-| `shade(amount?)` | 0.1 | Mix with black (0-1) |
-| `tone(amount?)` | 0.1 | Mix with gray (0-1) |
+| `tint(amount?)` | 10 | Mix with white (0-100) |
+| `shade(amount?)` | 10 | Mix with black (0-100) |
+| `tone(amount?)` | 10 | Mix with gray (0-100) |
 
 #### Query Methods
 
@@ -440,7 +440,7 @@ mix('#ff0000', '#00ff00', 0.25);  // Red-orange
 Mix color with white.
 
 ```typescript
-tint(color('#ff0000'), 0.5);  // Light red/pink
+tint(color('#ff0000'), 50);  // #ff8080 - 50% white (amount 0-100, default 10)
 ```
 
 #### `shade(color, amount?)`
@@ -448,7 +448,7 @@ tint(color('#ff0000'), 0.5);  // Light red/pink
 Mix color with black.
 
 ```typescript
-shade(color('#ff0000'), 0.5);  // Dark red
+shade(color('#ff0000'), 50);  // #800000 - 50% black (amount 0-100, default 10)
 ```
 
 #### `tone(color, amount?)`
@@ -456,7 +456,7 @@ shade(color('#ff0000'), 0.5);  // Dark red
 Mix color with gray.
 
 ```typescript
-tone(color('#ff0000'), 0.5);  // Muted red
+tone(color('#ff0000'), 50);  // #c04040 - 50% gray (amount 0-100, default 10)
 ```
 
 #### `blend(color1, color2, mode)`
@@ -486,9 +486,11 @@ type BlendMode =
 ```
 
 ```typescript
-blend('#ff0000', '#0000ff', 'multiply');  // Dark purple
-blend('#ff0000', '#0000ff', 'screen');    // Light magenta
-blend('#ff0000', '#00ff00', 'overlay');   // Yellow-orange
+// color1 is the top (source) layer, color2 the bottom (backdrop) layer;
+// formulas follow the W3C Compositing and Blending spec.
+blend('#ff0000', '#0000ff', 'multiply');  // #000000
+blend('#ff0000', '#0000ff', 'screen');    // #ff00ff
+blend('#cc4020', '#3060a0', 'overlay');   // #4d3059
 ```
 
 ---
@@ -593,9 +595,9 @@ Generate a complete palette with tints, shades, and tones.
 
 ```typescript
 interface PaletteOptions {
-  tints?: number   // Number of tints (default: 3)
-  shades?: number  // Number of shades (default: 3)
-  tones?: number   // Number of tones (default: 0)
+  tints?: number   // Number of tints (default: 5), keys 50, 150, ... (lightest first)
+  shades?: number  // Number of shades (default: 5), keys 600, 700, ... and 950 (darkest)
+  tones?: number   // Reserved; currently ignored (use generateTones)
 }
 
 generatePalette('#3498db', { tints: 5, shades: 5 });
@@ -1341,14 +1343,21 @@ ColorKit is fully tree-shakeable. Import only what you need:
 // Full import (includes everything)
 import { color, mix, getContrast } from '@oxog/colorkit';
 
-// Core only (smaller bundle)
-import { color } from '@oxog/colorkit/core';
+// Core only (smaller bundle): minimal RGB Color class + HEX parsing.
+// Note: there is no color() parser in /core.
+import { Color, rgb, hex, parseHex } from '@oxog/colorkit/core';
 ```
 
 ### Bundle Size by Module
 
-| Import | Approx. Size |
+| Import | Approx. Size (minified + gzipped) |
 |--------|-------------|
+| Core only (`@oxog/colorkit/core`) | < 1 KB |
+| Full package (`@oxog/colorkit`) | ~10 KB |
+
+The main entry is tree-shakeable (`sideEffects: false`), so bundlers drop unused helpers.
+
+--------|-------------|
 | Core only (`/core`) | ~1.5KB |
 | + Conversion | ~2KB |
 | + Manipulation | ~2.5KB |
@@ -1365,7 +1374,8 @@ import { color } from '@oxog/colorkit/core';
 
 ### Bundle Size
 
-- **Full package:** < 4KB gzipped
+- **Full package:** ~10 KB gzipped
+- **`@oxog/colorkit/core`:** < 1 KB gzipped
 - **Tree-shakeable:** Yes
 - **Side effects:** None (`sideEffects: false`)
 
@@ -1392,18 +1402,19 @@ import { color } from '@oxog/colorkit/core';
 
 3. **Use core-only for minimal needs:**
    ```typescript
-   // If you only need color parsing and conversion
-   import { color } from '@oxog/colorkit/core';
+   // If you only need RGB storage and HEX parsing/formatting
+   import { Color, rgb, hex, parseHex } from '@oxog/colorkit/core';
    ```
 
 ---
 
 ## Browser Support
 
-- Chrome 60+
-- Firefox 55+
-- Safari 12+
-- Edge 79+
+The build targets ES2020:
+
+- Chrome / Edge 80+
+- Firefox 74+
+- Safari 13.1+
 - Node.js 18+
 
 ---

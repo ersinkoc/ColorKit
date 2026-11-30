@@ -9,7 +9,7 @@ describe('getTetradic', () => {
 
   it('first color is the original', () => {
     const colors = getTetradic('#ff0000')
-    expect(colors[0].toHex()).toBe('#ff0000')
+    expect(colors[0]!.toHex()).toBe('#ff0000')
   })
 
   it('returns colors at 90°, 180°, 270° from original', () => {
@@ -35,6 +35,6 @@ describe('getTetradic', () => {
   it('works with different colors', () => {
     const colors = getTetradic('#00ff00')
     expect(colors).toHaveLength(4)
-    expect(colors[0].toHex()).toBe('#00ff00')
+    expect(colors[0]!.toHex()).toBe('#00ff00')
   })
 })

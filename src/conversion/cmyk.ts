@@ -7,9 +7,9 @@ import { roundTo1 } from '../utils/round.js'
  * @param rgb - RGB color
  */
 export function rgbToCmyk(rgb: RgbColor): CmykColor & { a: number } {
-  let r = rgb.r / 255
-  let g = rgb.g / 255
-  let b = rgb.b / 255
+  const r = rgb.r / 255
+  const g = rgb.g / 255
+  const b = rgb.b / 255
 
   // Special case for black (r=g=b=0 means k=1, which would cause division by zero)
   if (r === 0 && g === 0 && b === 0) {

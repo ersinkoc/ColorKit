@@ -7,10 +7,10 @@ import type {
   SelectProps,
   PresetProps,
   EyeDropperProps,
-  ColorInput
+  ColorInput,
+  ColorFormat
 } from '../types.js'
-import { parseColor } from '../core/index.js'
-import { rgbToHsv } from '../conversion/hsv.js'
+import { toColor } from '../core/parse.js'
 import type { ColorPicker } from './picker.js'
 
 /**
@@ -71,7 +71,6 @@ export class PropsGetters {
       'aria-valuenow': Math.round(state.hue),
       'aria-valuetext': `${Math.round(state.hue)} degrees`,
       tabIndex: 0,
-      style: {} as any,
       onMouseDown: (e: MouseEvent) => this.handleHueMouseDown(e),
       onTouchStart: (e: TouchEvent) => this.handleHueTouchStart(e),
       onKeyDown: (e: KeyboardEvent) => this.handleHueKeyDown(e)
@@ -100,7 +99,6 @@ export class PropsGetters {
       'aria-valuenow': state.alpha,
       'aria-valuetext': `${Math.round(state.alpha * 100)}%`,
       tabIndex: 0,
-      style: {} as any,
       onMouseDown: (e: MouseEvent) => this.handleAlphaMouseDown(e),
       onTouchStart: (e: TouchEvent) => this.handleAlphaTouchStart(e),
       onKeyDown: (e: KeyboardEvent) => this.handleAlphaKeyDown(e)
@@ -142,7 +140,7 @@ export class PropsGetters {
   }
 
   getPresetProps(color: ColorInput): PresetProps {
-    const c = parseColor(color)!
+    const c = toColor(color)
     const state = this.picker.getState()
     return {
       role: 'button',
@@ -198,6 +196,7 @@ export class PropsGetters {
   private handleSaturationTouchStart(e: TouchEvent): void {
     e.preventDefault()
     const touch = e.touches[0]
+    if (!touch) return
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const x = (touch.clientX - rect.left) / rect.width
     const y = (touch.clientY - rect.top) / rect.height
@@ -205,6 +204,7 @@ export class PropsGetters {
 
     const onTouchMove = (e: TouchEvent) => {
       const touch = e.touches[0]
+      if (!touch) return
       const x = (touch.clientX - rect.left) / rect.width
       const y = (touch.clientY - rect.top) / rect.height
       this.picker.setFromPosition('saturation', { x, y })
@@ -268,12 +268,14 @@ export class PropsGetters {
   private handleHueTouchStart(e: TouchEvent): void {
     e.preventDefault()
     const touch = e.touches[0]
+    if (!touch) return
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const x = (touch.clientX - rect.left) / rect.width
     this.picker.setHue(x * 360)
 
     const onTouchMove = (e: TouchEvent) => {
       const touch = e.touches[0]
+      if (!touch) return
       const x = (touch.clientX - rect.left) / rect.width
       this.picker.setHue(x * 360)
     }
@@ -329,12 +331,14 @@ export class PropsGetters {
   private handleAlphaTouchStart(e: TouchEvent): void {
     e.preventDefault()
     const touch = e.touches[0]
+    if (!touch) return
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
     const x = (touch.clientX - rect.left) / rect.width
     this.picker.setAlpha(x)
 
     const onTouchMove = (e: TouchEvent) => {
       const touch = e.touches[0]
+      if (!touch) return
       const x = (touch.clientX - rect.left) / rect.width
       this.picker.setAlpha(x)
     }
@@ -386,6 +390,6 @@ export class PropsGetters {
     const select = e.target as HTMLSelectElement
     this.picker.setInputFormat(select.value)
     const state = this.picker.getState()
-    this.picker.setInputValue(state.color.toString(select.value as any))
+    this.picker.setInputValue(state.color.toString(select.value as ColorFormat))
   }
 }

@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+### Fixed
+
+- `Color#mix(other)` without an amount returned `other` (the default was `50` on a 0-1 scale); it now mixes 50/50 as documented.
+- `generateScale(start, end, n)` returned `[start, end, end, ...]` because it passed percentages to the 0-1 `mix()`; it now interpolates evenly.
+- `generatePalette()` put the base color at key `50`, ordered tints from dark to light and repeated `#ffffff`/`#000000`; keys now run from lightest (`50`) to darkest (`950`) with no pure white/black.
+- `generateTints()`/`generateShades()` saturated to white/black after a few steps (fixed lightness increments); lightness is now spread evenly between the color and white/black.
+- `hsv()`, `hwb()`, `hsl()`, `hsvToRgb()`, `hwbToRgb()`, `hslToRgb()` and `Color#setHue()` returned black for negative hues or hues above 360; hues now wrap around, and a `NaN` hue is treated as 0 (achromatic).
+- `rgbToHsl()`/`rgbToHsv()`/`rgbToHwb()` could report a hue of `360`; hues are now always in `[0, 360)`.
+- `lighten(0)`, `saturate(0)`, `spin(0)`, `spin(360)` and the harmony functions shifted ~42% of colors because they went through rounded HSL/HSV values; manipulations now use unrounded values.
+- HEX alpha lost precision (`#00000001` came back as `#00000000`; 155 of 256 alpha bytes did not round-trip). Parsed alpha now keeps 3 decimals (`#ff000080` -> `a: 0.502`).
+- `Color#toHex8()` returned 6 digits for opaque colors although the docs (and the `/core` entry) return 8 (`'#ff6b6bff'`).
+- `blend()` swapped source and backdrop in `overlay`, `hard-light`, `color-dodge`, `color-burn` and `soft-light`, and used a simplified soft-light curve. All modes now follow the W3C Compositing spec with `color1` as the top layer (as `normal` mode already did).
+- `parseGradient()` returned `"circle"` as a color stop for `createGradient(..., { type: 'radial' })` output and split functional colors such as `rgb(255, 0, 0)` at their commas; it now also accepts `to <side>` and a missing angle.
+- Parsing was quadratic on long whitespace runs (a 100 KB `rgb(` string or gradient blocked for ~8 s); all string parsing is now linear.
+- `'constructor'` and `'__proto__'` were accepted as named colors (black).
+- Malformed strings were accepted with garbage values (`rgba(255,0,0,.)` had alpha `NaN`, `rgba(255,0,0,1.2.3)` read alpha `1.2`, `rgb(255 0,0)` mixed separators); they now return `null`.
+- Object input with `NaN`/non-numeric channels produced `NaN`/black colors; `color()` now returns `null` for it and `new Color(NaN, ...)` throws a `TypeError`.
+- Helpers (`mix`, `getContrast`, `getLuminance`, `lighten`, palettes, harmonies, ...) crashed with `Cannot read properties of null` on invalid input; they now throw `Error('Invalid color: ...')`.
+- `ColorPicker#isEyeDropperSupported()` threw `ReferenceError` outside the browser (SSR/Node); it now returns `false`.
+- `ColorPicker#setFromPosition('saturation', ...)` fired `onChange` twice (once with an intermediate color).
+- TypeScript CommonJS consumers (`moduleResolution: node16`) could not `require()` the package types (`TS1471`); typings are now split per condition (`.d.ts` for `import`, `.d.cts` for `require`).
+- Type errors in the picker props getters (`tsc --noEmit` failed).
+
+### Added
+
+- CSS Color 4 syntax: `rgb(1 2 3 / 50%)`, percentage alpha everywhere, decimal and signed numbers, hue units (`deg`, `rad`, `grad`, `turn`), unitless HSL/HSV/HWB percentages and the `none` keyword.
+- `"./package.json"` export.
+
+### Changed
+
+- `generateShades()`, `generateTints()`, `generateTones()` and `generateScale()` are typed as returning `ColorClass[]` (they never contained `null`).
+- Relative luminance uses the sRGB threshold `0.04045` (identical results for 8-bit channels).
+- README rewritten to document the API that actually exists (`getContrast`, `getComplementary`, `generateShades`, `createColorPicker`, ...); the 1.0.x README referenced functions that were never exported. Bundle-size and browser-support claims corrected (~10 KB gzipped full build, ES2020).
+- `tint()`, `shade()` and `tone()` take an amount of 0-100 (unchanged behavior); the docs that described 0-1 were corrected.
+
+### Behavior changes you may notice
+
+- `hexToRgb('#ff000080').a` is `0.502` (was `0.5`); `Color#toHex8()` of an opaque color ends in `ff`.
+- Mixed comma/space separators (`rgb(255 0,0)`) are rejected; HSL/HSV/HWB strings now also accept unitless saturation/lightness.
+- Invalid input to helper functions throws `Error('Invalid color: ...')` instead of a `TypeError`.
+- Palette, tint/shade, blend-mode and gradient-parsing outputs differ where they were previously wrong (see Fixed).
+
 ## [1.0.1] - 2026-01-04
 
 ### Fixed

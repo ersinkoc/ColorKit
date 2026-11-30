@@ -1,20 +1,25 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
+import { ColorClass } from '../core/color.js'
 import { darken } from '../manipulation/lighten.js'
 
 /**
  * Generate shades (darker variations) of a color
- * Returns an array starting with the original color
+ * Returns `count` colors starting with the original color and ending with black;
+ * lightness is spread evenly between the two (so no step saturates early).
  */
-export function generateShades(color: ColorInput, count: number = 11): ReturnType<typeof parseColor>[] {
-  const c = parseColor(color)!
-  const shades: ReturnType<typeof parseColor>[] = [c]
+export function generateShades(color: ColorInput, count: number = 11): ColorClass[] {
+  const c = toColor(color)
+  const shades: ColorClass[] = [c]
+  if (count < 2) return shades
 
-  // count includes original, so generate count - 1 shades
-  const step = 100 / (count - 1)
-  for (let i = 1; i < count; i++) {
-    shades.push(darken(c, step * i))
+  const lightness = c.lightness()
+  for (let i = 1; i < count - 1; i++) {
+    shades.push(darken(c, (lightness * i) / (count - 1)))
   }
+
+  // Last shade is pure black
+  shades.push(new ColorClass(0, 0, 0, c.alpha()))
 
   return shades
 }

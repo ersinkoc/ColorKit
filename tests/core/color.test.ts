@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { ColorClass } from '../../src/core/color.js'
-import type { RgbaColor, HslaColor, HsvaColor, HwbColor } from '../../src/types.js'
 
 describe('ColorClass', () => {
   describe('constructor', () => {

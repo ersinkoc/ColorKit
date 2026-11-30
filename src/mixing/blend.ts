@@ -1,5 +1,5 @@
 import type { ColorInput, BlendMode } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { ColorClass } from '../core/color.js'
 import { clamp0255 } from '../utils/clamp.js'
 
@@ -7,8 +7,8 @@ import { clamp0255 } from '../utils/clamp.js'
  * Blend two colors using a blend mode
  */
 export function blend(color1: ColorInput, color2: ColorInput, mode: BlendMode): ColorClass {
-  const c1 = parseColor(color1)!  // top
-  const c2 = parseColor(color2)!  // bottom
+  const c1 = toColor(color1)  // top
+  const c2 = toColor(color2)  // bottom
 
   // Handle normal mode (alpha compositing)
   if (mode === 'normal') {
@@ -21,57 +21,72 @@ export function blend(color1: ColorInput, color2: ColorInput, mode: BlendMode): 
     return new ColorClass(r, g, b, alpha)
   }
 
-  const r = blendChannel(c1.red(), c2.red(), mode)
-  const g = blendChannel(c1.green(), c2.green(), mode)
-  const b = blendChannel(c1.blue(), c2.blue(), mode)
+  // c1 is the source (top layer), c2 the backdrop (bottom layer)
+  const r = blendChannel(c2.red(), c1.red(), mode)
+  const g = blendChannel(c2.green(), c1.green(), mode)
+  const b = blendChannel(c2.blue(), c1.blue(), mode)
 
   return new ColorClass(r, g, b, c1.alpha())
 }
 
-function blendChannel(a: number, b: number, mode: BlendMode): number {
-  const aa = a / 255
-  const ab = b / 255
+/**
+ * Separable blend modes from the W3C Compositing and Blending spec
+ * (https://www.w3.org/TR/compositing-1/#blending), B(Cb, Cs).
+ * @param backdrop - backdrop channel (0-255)
+ * @param source - source channel (0-255)
+ */
+function blendChannel(backdrop: number, source: number, mode: BlendMode): number {
+  const cb = backdrop / 255
+  const cs = source / 255
+
+  const multiply = (x: number, y: number) => x * y
+  const screen = (x: number, y: number) => x + y - x * y
+  const hardLight = (b: number, s: number) => (s <= 0.5 ? multiply(b, 2 * s) : screen(b, 2 * s - 1))
 
   let result: number
 
   switch (mode) {
     case 'multiply':
-      result = aa * ab
+      result = multiply(cb, cs)
       break
     case 'screen':
-      result = 1 - (1 - aa) * (1 - ab)
+      result = screen(cb, cs)
       break
     case 'overlay':
-      result = aa < 0.5 ? 2 * aa * ab : 1 - 2 * (1 - aa) * (1 - ab)
+      result = hardLight(cs, cb)
       break
     case 'darken':
-      result = Math.min(aa, ab)
+      result = Math.min(cb, cs)
       break
     case 'lighten':
-      result = Math.max(aa, ab)
+      result = Math.max(cb, cs)
       break
     case 'color-dodge':
-      result = ab === 1 ? 1 : Math.min(1, aa / (1 - ab))
+      result = cb === 0 ? 0 : cs === 1 ? 1 : Math.min(1, cb / (1 - cs))
       break
     case 'color-burn':
-      result = ab === 0 ? 0 : 1 - Math.min(1, (1 - aa) / ab)
+      result = cb === 1 ? 1 : cs === 0 ? 0 : 1 - Math.min(1, (1 - cb) / cs)
       break
     case 'hard-light':
-      result = ab < 0.5 ? 2 * aa * ab : 1 - 2 * (1 - aa) * (1 - ab)
+      result = hardLight(cb, cs)
       break
-    case 'soft-light':
-      result = ab < 0.5
-        ? aa - (1 - 2 * ab) * aa * (1 - aa)
-        : aa + (2 * ab - 1) * (Math.sqrt(aa) - aa)
+    case 'soft-light': {
+      if (cs <= 0.5) {
+        result = cb - (1 - 2 * cs) * cb * (1 - cb)
+      } else {
+        const d = cb <= 0.25 ? ((16 * cb - 12) * cb + 4) * cb : Math.sqrt(cb)
+        result = cb + (2 * cs - 1) * (d - cb)
+      }
       break
+    }
     case 'difference':
-      result = Math.abs(aa - ab)
+      result = Math.abs(cb - cs)
       break
     case 'exclusion':
-      result = aa + ab - 2 * aa * ab
+      result = cb + cs - 2 * cb * cs
       break
     default:
-      result = ab
+      result = cs
   }
 
   return clamp0255(Math.round(result * 255))

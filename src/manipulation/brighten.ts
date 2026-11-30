@@ -1,5 +1,5 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { ColorClass } from '../core/color.js'
 import { clamp0255 } from '../utils/clamp.js'
 
@@ -7,7 +7,7 @@ import { clamp0255 } from '../utils/clamp.js'
  * Brighten a color by increasing all RGB channels
  */
 export function brighten(color: ColorInput, amount: number = 10): ColorClass {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const factor = amount / 100
   return new ColorClass(
     clamp0255(c.red() + (255 - c.red()) * factor),

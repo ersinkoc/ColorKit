@@ -28,7 +28,9 @@ export function hexToRgb(hex: string): RgbaColor {
   const r = (bigint >> (h.length === 8 ? 24 : 16)) & 255
   const g = (bigint >> (h.length === 8 ? 16 : 8)) & 255
   const b = (bigint >> (h.length === 8 ? 8 : 0)) & 255
-  const a = h.length === 8 ? Math.round(((bigint >> 0) & 255) / 255 * 100) / 100 : 1
+  // Three decimals keep every alpha byte lossless through a HEX8 round trip
+  // (two decimals collapsed 155 of the 256 byte values).
+  const a = h.length === 8 ? Math.round((bigint & 255) / 255 * 1000) / 1000 : 1
 
   return { r, g, b, a }
 }

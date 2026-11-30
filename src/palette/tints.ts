@@ -1,24 +1,25 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { lighten } from '../manipulation/lighten.js'
 import { ColorClass } from '../core/color.js'
 
 /**
  * Generate tints (lighter variations) of a color
- * Returns an array starting with the original color, ending with white
+ * Returns `count` colors starting with the original color and ending with white;
+ * lightness is spread evenly between the two (so no step saturates early).
  */
-export function generateTints(color: ColorInput, count: number = 11): ReturnType<typeof parseColor>[] {
-  const c = parseColor(color)!
-  const tints: ReturnType<typeof parseColor>[] = [c]
+export function generateTints(color: ColorInput, count: number = 11): ColorClass[] {
+  const c = toColor(color)
+  const tints: ColorClass[] = [c]
+  if (count < 2) return tints
 
-  // count includes original, so generate count - 1 tints
-  const step = 100 / (count - 1)
-  for (let i = 1; i < count; i++) {
-    tints.push(lighten(c, step * i))
+  const lightness = c.lightness()
+  for (let i = 1; i < count - 1; i++) {
+    tints.push(lighten(c, ((100 - lightness) * i) / (count - 1)))
   }
 
-  // Ensure last tint is pure white
-  tints[tints.length - 1] = new ColorClass(255, 255, 255, c.alpha())
+  // Last tint is pure white
+  tints.push(new ColorClass(255, 255, 255, c.alpha()))
 
   return tints
 }

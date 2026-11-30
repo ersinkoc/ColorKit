@@ -1,6 +1,5 @@
 import type { RgbColor, RgbaColor, HwbColor } from '../types.js'
-import { rgbToHsl, hslToRgb } from './hsl.js'
-import { clamp0100 } from '../utils/clamp.js'
+import { clamp0100, normalizeHue } from '../utils/clamp.js'
 import { roundTo1 } from '../utils/round.js'
 
 /**
@@ -30,7 +29,7 @@ export function rgbToHwb(rgb: RgbColor | RgbaColor): HwbColor & { a: number } {
   }
 
   return {
-    h: roundTo1(h * 360),
+    h: normalizeHue(roundTo1(h * 360)),
     w: roundTo1(clamp0100(w * 100)),
     b: roundTo1(clamp0100(b_ * 100)),
     a: ('a' in rgb ? (rgb as RgbaColor).a : 1)
@@ -42,9 +41,9 @@ export function rgbToHwb(rgb: RgbColor | RgbaColor): HwbColor & { a: number } {
  * @param hwb - HWB color
  */
 export function hwbToRgb(hwb: HwbColor): RgbaColor {
-  const h = hwb.h / 360
-  const w = hwb.w / 100
-  const b = hwb.b / 100
+  const h = normalizeHue(hwb.h) / 360
+  const w = clamp0100(hwb.w) / 100
+  const b = clamp0100(hwb.b) / 100
   const a = hwb.a ?? 1
 
   // If whiteness + blackness > 1, scale them down

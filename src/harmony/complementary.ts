@@ -1,6 +1,6 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
-import { rgbToHsl, hslToRgb } from '../conversion/hsl.js'
+import { toColor } from '../core/parse.js'
+import { rgbToHslRaw as rgbToHsl, hslToRgb } from '../conversion/hsl.js'
 import { ColorClass } from '../core/color.js'
 
 /**
@@ -8,7 +8,7 @@ import { ColorClass } from '../core/color.js'
  * Returns an array with the complementary color
  */
 export function getComplementary(color: ColorInput): ColorClass[] {
-  const c = parseColor(color)!
+  const c = toColor(color)
   const rgb = c.toRgb()
   const hsl = rgbToHsl(rgb)
   hsl.h = (hsl.h + 180) % 360

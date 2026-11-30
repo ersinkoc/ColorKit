@@ -1,8 +1,8 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 import { ColorClass } from '../core/color.js'
 import { lerp } from '../utils/lerp.js'
-import { clamp0255, clamp01 } from '../utils/clamp.js'
+import { clamp01 } from '../utils/clamp.js'
 
 /**
  * Mix two colors together
@@ -11,8 +11,8 @@ import { clamp0255, clamp01 } from '../utils/clamp.js'
  * @param amount - Mix amount (0-1), default 0.5
  */
 export function mix(color1: ColorInput, color2: ColorInput, amount: number = 0.5): ColorClass {
-  const c1 = parseColor(color1)!
-  const c2 = parseColor(color2)!
+  const c1 = toColor(color1)
+  const c2 = toColor(color2)
   const ratio = clamp01(amount)
 
   return new ColorClass(

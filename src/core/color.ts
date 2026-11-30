@@ -11,10 +11,10 @@ import type {
   TextSize
 } from '../types.js'
 import { clamp0255, clamp01, clamp0100 } from '../utils/clamp.js'
-import { rgbToHex, rgbToHex8 } from '../conversion/hex.js'
-import { rgbToHsl, hslToRgb } from '../conversion/hsl.js'
-import { rgbToHsv, hsvToRgb, hslToHsv, hsvToHsl } from '../conversion/hsv.js'
-import { rgbToHwb, hwbToRgb } from '../conversion/hwb.js'
+import { rgbToHex } from '../conversion/hex.js'
+import { rgbToHsl, rgbToHslRaw, hslToRgb } from '../conversion/hsl.js'
+import { rgbToHsv, rgbToHsvRaw, hsvToRgb } from '../conversion/hsv.js'
+import { rgbToHwb } from '../conversion/hwb.js'
 import { rgbToCmyk } from '../conversion/cmyk.js'
 import { rgbToName } from '../conversion/named.js'
 import { getLuminance, getContrast, isReadable as checkIsReadable } from '../accessibility/index.js'
@@ -38,6 +38,9 @@ export class ColorClass implements Color {
   private _a: number  // 0-1
 
   constructor(r: number, g: number, b: number, a: number = 1) {
+    if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) || Number.isNaN(a)) {
+      throw new TypeError(`Invalid color channels: (${r}, ${g}, ${b}, ${a})`)
+    }
     this._r = clamp0255(r)
     this._g = clamp0255(g)
     this._b = clamp0255(b)
@@ -55,7 +58,10 @@ export class ColorClass implements Color {
   }
 
   toHex8(): string {
-    return rgbToHex8({ r: this._r, g: this._g, b: this._b, a: this._a })
+    // Always 8 digits (alpha included), as documented; `rgbToHex8()` keeps its
+    // shorter output for opaque colors.
+    const alpha = Math.round(this._a * 255).toString(16).padStart(2, '0')
+    return this.toHex() + alpha
   }
 
   toHex8String(): string {
@@ -236,28 +242,28 @@ export class ColorClass implements Color {
   }
 
   setHue(value: number): Color {
-    const hsl = this.toHsl()
+    const hsl = rgbToHslRaw(this.toRgb())
     hsl.h = value
     const rgb = hslToRgb(hsl)
     return new ColorClass(rgb.r, rgb.g, rgb.b, this._a)
   }
 
   setSaturation(value: number): Color {
-    const hsl = this.toHsl()
+    const hsl = rgbToHslRaw(this.toRgb())
     hsl.s = clamp0100(value)
     const rgb = hslToRgb(hsl)
     return new ColorClass(rgb.r, rgb.g, rgb.b, this._a)
   }
 
   setLightness(value: number): Color {
-    const hsl = this.toHsl()
+    const hsl = rgbToHslRaw(this.toRgb())
     hsl.l = clamp0100(value)
     const rgb = hslToRgb(hsl)
     return new ColorClass(rgb.r, rgb.g, rgb.b, this._a)
   }
 
   setBrightness(value: number): Color {
-    const hsv = this.toHsv()
+    const hsv = rgbToHsvRaw(this.toRgb())
     hsv.v = clamp0100(value)
     const rgb = hsvToRgb(hsv)
     return new ColorClass(rgb.r, rgb.g, rgb.b, this._a)
@@ -325,7 +331,7 @@ export class ColorClass implements Color {
 
   // ============ MIXING ============
 
-  mix(color: ColorInput, amount: number = 50): Color {
+  mix(color: ColorInput, amount: number = 0.5): Color {
     return mix(this, color, amount)
   }
 

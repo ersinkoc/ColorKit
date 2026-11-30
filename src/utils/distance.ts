@@ -1,12 +1,12 @@
 import type { ColorInput } from '../types.js'
-import { parseColor } from '../core/parse.js'
+import { toColor } from '../core/parse.js'
 
 /**
  * Calculate Euclidean distance between two colors in RGB space
  */
 export function colorDistance(color1: ColorInput, color2: ColorInput): number {
-  const c1 = parseColor(color1)!
-  const c2 = parseColor(color2)!
+  const c1 = toColor(color1)
+  const c2 = toColor(color2)
 
   return Math.sqrt(
     Math.pow(c1.red() - c2.red(), 2) +
@@ -21,8 +21,8 @@ export function colorDistance(color1: ColorInput, color2: ColorInput): number {
 export function deltaE(color1: ColorInput, color2: ColorInput): number {
   // For Delta E, we need to convert to LAB color space
   // This is a simplified version using RGB distance weighted by perception
-  const c1 = parseColor(color1)!
-  const c2 = parseColor(color2)!
+  const c1 = toColor(color1)
+  const c2 = toColor(color2)
 
   // Convert RGB to linear RGB
   const toLinear = (v: number) => {
