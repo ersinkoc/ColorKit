@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { getMonochromatic } from '../../src/harmony/monochromatic'
 
 describe('getMonochromatic', () => {
-  it('returns original color plus count variations', () => {
+  it('returns count colors including the original', () => {
     const colors = getMonochromatic('#ff0000', 4)
-    expect(colors.length).toBeGreaterThanOrEqual(1)
+    expect(colors.length).toBe(4)
   })
 
   it('first color is the original', () => {

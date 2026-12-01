@@ -159,7 +159,7 @@ getAnalogous(base);           // [-30deg, base, +30deg]
 getTriadic(base);             // [base, +120deg, +240deg]
 getTetradic(base);            // [base, +90deg, +180deg, +270deg]
 getSplitComplementary(base);  // [base, +150deg, +210deg]
-getMonochromatic(base, 4);    // [base, ...4 lightness variations]
+getMonochromatic(base, 4);    // 4 colors: [base, darker, lighter, darker]
 ```
 
 ### Palette Generation

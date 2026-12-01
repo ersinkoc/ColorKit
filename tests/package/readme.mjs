@@ -79,7 +79,7 @@ assert.deepEqual(hexes(getAnalogous(base)), ['#34dbca', '#3498db', '#3445db']);
 assert.deepEqual(hexes(getTriadic(base)), ['#3498db', '#db3498', '#98db34']);
 assert.equal(getTetradic(base).length, 4);
 assert.deepEqual(hexes(getSplitComplementary(base)), ['#3498db', '#db3445', '#dbca34']);
-assert.equal(getMonochromatic(base, 4).length, 5);
+assert.equal(getMonochromatic(base, 4).length, 4);
 
 // Palettes
 const shades = hexes(generateShades(base, 5));

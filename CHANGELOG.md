@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
+### Fixed
+
+- The exported `Color` type is now the type that `color()`, the factories (`rgb()`, `hsl()`, ...) and every manipulation method (`lighten()`, `mix()`, ...) return, so `const c: Color = color('#fff')!` compiles (it failed with `TS2739` because `Color` was the class type). `Color` is still the class at runtime (`new Color(255, 0, 0)`, `instanceof Color`), and `ColorClass` is still exported.
+- `parseGradient()` gave every color stop without a position the position `0`. Positions are now resolved like CSS: a first stop without a position is at `0`, a last one at `100`, and stops in between are spread evenly between their positioned neighbours (`linear-gradient(red, lime, blue)` -> `0, 50, 100`).
+- `getMonochromatic(color, count)` returned `count + 1` colors and clipped variations to pure white and black (`getMonochromatic('#3b82f6', 5)` ended with `#ffffff`, `#000000`). It now returns exactly `count` colors: the base first, then variations alternating darker/lighter, spread evenly towards (but never reaching) black and white.
+
+### Behavior changes you may notice
+
+- `getMonochromatic(color, n).length` is `n` (was `n + 1`); a `count` below 1 returns just the base color.
+
 ## [1.1.0] - 2026-11-30
 
 ### Fixed

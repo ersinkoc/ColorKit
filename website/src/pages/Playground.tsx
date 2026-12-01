@@ -12,11 +12,9 @@ import {
   generateShades,
   getContrast,
   isReadable,
-  randomColor
+  randomColor,
+  type Color
 } from '@oxog/colorkit'
-
-// color() returns the Color interface (ColorClass implements it)
-type Color = NonNullable<ReturnType<typeof createColor>>
 import { CodeBlock } from '../components/CodeBlock'
 import './Playground.css'
 

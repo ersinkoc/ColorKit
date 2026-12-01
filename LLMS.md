@@ -98,7 +98,7 @@ ColorKit uses RGBA (0-255, 0-1 alpha) as its internal color storage format for e
 | Export | Type | Description |
 |--------|------|-------------|
 | `color` | function | Create a Color from any input format |
-| `Color`, `ColorClass` | class | Core immutable color class |
+| `Color`, `ColorClass` | class | Core immutable color class (`Color` is also the type of a color instance) |
 | `rgb`, `hsl`, `hsv`, `hwb`, `hex`, `cmyk` | functions | Factory functions for specific formats |
 | `parseColor` | function | Parse color from string/object |
 | `isValidColor` | function | Validate color string |
@@ -547,10 +547,10 @@ getSplitComplementary('#ff0000');  // Returns 3 Colors
 
 #### `getMonochromatic(color, count?)`
 
-Returns variations of the same hue with different lightness.
+Returns `count` colors of the same hue: the base first, then lightness variations alternating darker/lighter (never pure black or white).
 
 ```typescript
-getMonochromatic('#ff0000', 5);  // 5 shades of red
+getMonochromatic('#ff0000', 5);  // 5 shades of red: ['#ff0000', '#aa0000', '#ff5555', '#550000', '#ffaaaa']
 ```
 
 ---
@@ -888,6 +888,9 @@ createGradient([
 // Parse CSS gradient
 parseGradient('linear-gradient(90deg, #ff0000 0%, #0000ff 100%)');
 // Returns: { type: 'linear', angle: 90, stops: [...] }
+
+// Stops without a position are placed like CSS does (first 0%, last 100%, others spread evenly)
+parseGradient('linear-gradient(red, lime, blue)').stops.map(s => s.position);  // [0, 50, 100]
 ```
 
 #### Math Utilities

@@ -1,5 +1,17 @@
 // ============ CORE ============
-export { ColorClass, ColorClass as Color, color } from './core/color.js'
+import { ColorClass } from './core/color.js'
+import type { Color as ColorInstance } from './types.js'
+export { ColorClass, color } from './core/color.js'
+/**
+ * The color class (`new Color(255, 0, 0)`, `x instanceof Color`).
+ * Same constructor as `ColorClass`.
+ */
+export const Color: typeof ColorClass = ColorClass
+/**
+ * A color instance: the type returned by `color()`, the factories and every
+ * manipulation method (`lighten()`, `mix()`, ...). `ColorClass` implements it.
+ */
+export type Color = ColorInstance
 export { rgb, hsl, hsv, hwb, hex, cmyk } from './core/factory.js'
 export { isValidColor, parseColorTyped as parseColor } from './core/validate.js'
 

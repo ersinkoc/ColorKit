@@ -404,8 +404,9 @@ hexes(getAnalogous(base, { count: 5, angle: 30 }))
 hexes(getSplitComplementary(base))
 // ["#3b82f6", "#f6523b", "#dff63b"]
 
-// Monochromatic: the base plus "count" lightness variations
-getMonochromatic(base, 3).length  // 4`} />
+// Monochromatic: "count" colors, the base first, then darker/lighter variations
+hexes(getMonochromatic(base, 3))
+// ["#3b82f6", "#073c92", "#9dc1fb"]`} />
         </section>
 
         {/* Palette */}
@@ -549,6 +550,16 @@ parseGradient('linear-gradient(90deg, #ff0000 0%, #0000ff 100%)')
 //     { color: '#0000ff', position: 100 }
 //   ]
 // }
+
+// Stops without a position are placed like CSS does:
+// first 0%, last 100%, the others spread evenly in between
+parseGradient('linear-gradient(to right, red, lime 40%, aqua, blue)')!.stops
+// [
+//   { color: 'red', position: 0 },
+//   { color: 'lime', position: 40 },
+//   { color: 'aqua', position: 70 },
+//   { color: 'blue', position: 100 }
+// ]
 
 parseGradient('not a gradient')  // null`} />
         </section>

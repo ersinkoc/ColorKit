@@ -101,9 +101,34 @@ function splitStop(stop: string): { color: string; position: number | undefined 
   return { color: stop, position: undefined }
 }
 
+/**
+ * Resolve stop positions like CSS does: a first stop without a position is at
+ * 0%, a last one at 100%, and runs of stops without positions are spread
+ * evenly between the positioned stops around them.
+ */
 function parseStops(stops: string[]): Array<{ color: string; position: number }> {
-  return stops.map(stop => {
-    const { color, position } = splitStop(stop)
-    return { color, position: position ?? 0 }
-  })
+  const parsed = stops.map(splitStop)
+  const positions = parsed.map(stop => stop.position)
+  const last = positions.length - 1
+  if (last >= 0 && positions[0] === undefined) positions[0] = 0
+  if (last > 0 && positions[last] === undefined) positions[last] = 100
+
+  let i = 1
+  while (i < last) {
+    if (positions[i] !== undefined) {
+      i++
+      continue
+    }
+    // positions[i - 1] is defined; find the next defined position (the last one always is).
+    let j = i
+    while (positions[j] === undefined) j++
+    const start = positions[i - 1]!
+    const end = positions[j]!
+    for (let k = i; k < j; k++) {
+      positions[k] = start + ((end - start) * (k - i + 1)) / (j - i + 1)
+    }
+    i = j + 1
+  }
+
+  return parsed.map((stop, index) => ({ color: stop.color, position: positions[index]! }))
 }
