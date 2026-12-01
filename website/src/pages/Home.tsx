@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { CodeBlock } from '../components/CodeBlock'
 import { color, getComplementary, getTriadic, generateTints } from '@oxog/colorkit'
+import pkg from '@oxog/colorkit/package.json'
 import './Home.css'
 
 const DEMO_COLORS = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7', '#dfe6e9', '#a29bfe', '#fd79a8']
@@ -10,7 +11,7 @@ export function Home() {
   const [activeColor, setActiveColor] = useState('#ff6b6b')
   const [copied, setCopied] = useState(false)
 
-  const c = color(activeColor)
+  const c = color(activeColor)!
   const complementary = getComplementary(activeColor)
   const triadic = getTriadic(activeColor)
   const tints = generateTints(activeColor, 5)
@@ -35,15 +36,15 @@ export function Home() {
       <section className="hero">
         <div className="hero-badge">
           <span className="badge-dot" />
-          v1.0 - Zero Dependencies
+          v{pkg.version} - Zero Dependencies
         </div>
         <h1 className="hero-title">
           <span className="gradient-text">ColorKit</span>
         </h1>
         <p className="hero-tagline">Professional Color Manipulation for JavaScript</p>
         <p className="hero-description">
-          Convert, manipulate, and generate beautiful color palettes.
-          Tree-shakeable, TypeScript-first, and incredibly fast.
+          Convert, manipulate, and generate color palettes.
+          Tree-shakeable, TypeScript-first, with a headless color picker.
         </p>
         <div className="hero-actions">
           <Link to="/docs" className="btn btn-primary">
@@ -59,7 +60,7 @@ export function Home() {
             </svg>
             Playground
           </Link>
-          <a href="https://github.com/oxog/colorkit" className="btn btn-ghost" target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/ersinkoc/ColorKit" className="btn btn-ghost" target="_blank" rel="noopener noreferrer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
             </svg>
@@ -71,18 +72,18 @@ export function Home() {
       {/* Stats Section */}
       <section className="stats">
         <div className="stat-item">
-          <span className="stat-value">&lt;4KB</span>
-          <span className="stat-label">Core Bundle</span>
+          <span className="stat-value">~10 KB</span>
+          <span className="stat-label">Gzipped (full build)</span>
         </div>
         <div className="stat-divider" />
         <div className="stat-item">
-          <span className="stat-value">7+</span>
+          <span className="stat-value">7</span>
           <span className="stat-label">Color Formats</span>
         </div>
         <div className="stat-divider" />
         <div className="stat-item">
-          <span className="stat-value">50+</span>
-          <span className="stat-label">Functions</span>
+          <span className="stat-value">0</span>
+          <span className="stat-label">Dependencies</span>
         </div>
         <div className="stat-divider" />
         <div className="stat-item">
@@ -114,10 +115,8 @@ export function Home() {
                 type="text"
                 value={activeColor}
                 onChange={(e) => {
-                  try {
-                    color(e.target.value)
-                    setActiveColor(e.target.value)
-                  } catch {}
+                  // color() returns null for input that is not (yet) a valid color
+                  if (color(e.target.value)) setActiveColor(e.target.value)
                 }}
                 className="color-input"
               />
@@ -242,8 +241,8 @@ export function Home() {
                 <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.555C21.965 6.012 17.461 2 12 2z"/>
               </svg>
             </div>
-            <h3>7+ Color Formats</h3>
-            <p>HEX, RGB, HSL, HSV, HWB, CMYK, and 140+ named colors supported.</p>
+            <h3>7 Color Formats</h3>
+            <p>HEX, RGB, HSL, HSV, HWB, CMYK and the 148 CSS named colors, plus CSS Color 4 syntax.</p>
           </div>
 
           <div className="feature-card">
@@ -253,7 +252,7 @@ export function Home() {
               </svg>
             </div>
             <h3>Color Manipulation</h3>
-            <p>Lighten, darken, saturate, desaturate, mix, blend, invert and more.</p>
+            <p>Lighten, darken, saturate, desaturate, spin, mix, blend, invert and more.</p>
           </div>
 
           <div className="feature-card">
@@ -264,7 +263,7 @@ export function Home() {
               </svg>
             </div>
             <h3>WCAG Accessibility</h3>
-            <p>Built-in contrast checking and readable color suggestions for accessibility.</p>
+            <p>WCAG 2.x luminance, contrast ratio checks and readable text color selection.</p>
           </div>
         </div>
       </section>
@@ -283,33 +282,34 @@ export function Home() {
       {/* Code Preview Section */}
       <section className="code-preview">
         <h2 className="section-title">Simple & Intuitive API</h2>
-        <p className="section-subtitle">Get started in seconds with our fluent API</p>
+        <p className="section-subtitle">Every method returns a new color, so calls chain</p>
         <div className="code-examples">
           <CodeBlock
-            code={`import { color, mix, getTriadic, generatePalette } from '@oxog/colorkit'
+            code={`import { color, mix, getTriadic, generateTailwindPalette } from '@oxog/colorkit'
 
-// Create colors from any format
-const red = color('#ff0000')
-const blue = color('rgb(0, 0, 255)')
-const green = color({ h: 120, s: 100, l: 50 })
+// Create colors from any format (color() returns null for invalid input)
+const red = color('#ff0000')!
+const blue = color('rgb(0, 0, 255)')!
+const green = color({ h: 120, s: 100, l: 50 })!
 
 // Convert between formats
 red.toHsl()        // { h: 0, s: 100, l: 50, a: 1 }
 red.toRgbString()  // "rgb(255, 0, 0)"
 
-// Manipulate colors
-red.lighten(20)    // Lighten by 20%
-red.saturate(10)   // Increase saturation
-red.spin(180)      // Rotate hue by 180°
+// Manipulate colors (each call returns a new color)
+red.lighten(20).toHex()   // "#ff6666"
+red.darken(20).toHex()    // "#990000"
+red.spin(180).toHex()     // "#00ffff"
 
-// Mix and blend
-mix(red, blue, 0.5)  // Perfect purple
+// Mix (ratio 0-1, default 0.5)
+mix(red, blue, 0.5).toHex()  // "#800080"
 
 // Generate harmonies
-getTriadic('#ff6b6b')  // [original, +120°, +240°]
+getTriadic('#ff6b6b').map((c) => c.toHex())
+// ["#ff6b6b", "#6bff6b", "#6b6bff"]
 
-// Create palettes
-generatePalette('#ff6b6b')  // Full tints, shades, tones`}
+// Tailwind-style palette (50-950)
+generateTailwindPalette('#ff6b6b')[500]  // "#ff6b6b"`}
             language="typescript"
           />
         </div>

@@ -57,10 +57,8 @@ function InteractiveDemo({ children }: { children: (baseColor: string) => React.
           type="text"
           value={baseColor}
           onChange={(e) => {
-            try {
-              color(e.target.value)
-              setBaseColor(e.target.value)
-            } catch {}
+            // color() returns null for input that is not (yet) a valid color
+            if (color(e.target.value)) setBaseColor(e.target.value)
           }}
           placeholder="#3b82f6"
         />
@@ -95,7 +93,8 @@ const yellow = color({ r: 255, g: 255, b: 0 })
 // From named color
 const coral = color('coral')
 
-// All return a Color instance with full manipulation capabilities`,
+// Each returns a Color instance, or null if the input is not a valid color
+color('not-a-color')  // null`,
     result: (
       <div className="swatch-grid">
         <ColorSwatch hex="#ff0000" label="HEX" />
@@ -112,32 +111,32 @@ const coral = color('coral')
     description: 'Lighten, darken, saturate, desaturate, spin hue, and more. All methods return a new Color instance.',
     code: `import { color } from '@oxog/colorkit'
 
-const base = color('#3b82f6')
+const base = color('#3b82f6')!
 
-// Lighten by 20%
-base.lighten(20).toHex()  // "#6ba3f9"
+// Lighten by 20 percentage points
+base.lighten(20).toHex()     // "#9dc0fa"
 
-// Darken by 20%
-base.darken(20).toHex()   // "#1e5bb8"
+// Darken by 20 percentage points
+base.darken(20).toHex()      // "#094fc2"
 
 // Increase saturation
-base.saturate(20).toHex()
+base.saturate(20).toHex()    // "#3280ff"
 
 // Decrease saturation
-base.desaturate(20).toHex()
+base.desaturate(20).toHex()  // "#4f87e2"
 
 // Rotate hue by degrees
-base.spin(90).toHex()     // Shift hue 90°
+base.spin(90).toHex()        // "#f63bdf"
 
 // Invert color
-base.invert().toHex()
+base.invert().toHex()        // "#c47d09"
 
 // Grayscale
-base.grayscale().toHex()`,
+base.grayscale().toHex()     // "#919191"`,
     result: (
       <InteractiveDemo>
         {(baseColor) => {
-          const c = color(baseColor)
+          const c = color(baseColor)!
           return (
             <div className="swatch-grid">
               <ColorSwatch hex={c.toHex()} label="Original" />
@@ -158,27 +157,27 @@ base.grayscale().toHex()`,
     id: 'color-mixing',
     title: 'Color Mixing',
     description: 'Mix two colors together, create tints (mix with white) and shades (mix with black).',
-    code: `import { mix, tint, shade, tone } from '@oxog/colorkit'
+    code: `import { color, mix, tint, shade } from '@oxog/colorkit'
 
-const red = color('#ff0000')
-const blue = color('#0000ff')
+const red = color('#ff0000')!
+const blue = color('#0000ff')!
 
 // Mix two colors (50% each)
-mix(red, blue, 0.5).toHex()  // "#800080" purple
+mix(red, blue, 0.5).toHex()  // "#800080"
 
-// Create tints (lighter variations)
-tint(red, 25).toHex()  // Mix with 25% white
-tint(red, 50).toHex()  // Mix with 50% white
-tint(red, 75).toHex()  // Mix with 75% white
+// Create tints (mix with white, amount 0-100)
+tint(red, 25).toHex()  // "#ff4040"
+tint(red, 50).toHex()  // "#ff8080"
+tint(red, 75).toHex()  // "#ffbfbf"
 
-// Create shades (darker variations)
-shade(red, 25).toHex() // Mix with 25% black
-shade(red, 50).toHex() // Mix with 50% black
-shade(red, 75).toHex() // Mix with 75% black`,
+// Create shades (mix with black, amount 0-100)
+shade(red, 25).toHex() // "#bf0000"
+shade(red, 50).toHex() // "#800000"
+shade(red, 75).toHex() // "#400000"`,
     result: (
       <InteractiveDemo>
         {(baseColor) => {
-          const c = color(baseColor)
+          const c = color(baseColor)!
           return (
             <div className="mix-demo">
               <div className="mix-section">
@@ -226,18 +225,22 @@ shade(red, 75).toHex() // Mix with 75% black`,
 } from '@oxog/colorkit'
 
 const base = '#3b82f6'
+const hexes = (colors: { toHex(): string }[]) => colors.map((c) => c.toHex())
 
-// Complementary (opposite on color wheel)
-getComplementary(base)  // [original, complement]
+// Complementary (opposite on the color wheel)
+hexes(getComplementary(base))      // ["#f6af3b"]
 
-// Triadic (120° apart)
-getTriadic(base)        // [color1, color2, color3]
+// Triadic (120° apart, starting with the base)
+hexes(getTriadic(base))            // ["#3b82f6", "#f63b82", "#82f63b"]
 
 // Tetradic/Square (90° apart)
-getTetradic(base)       // [c1, c2, c3, c4]
+hexes(getTetradic(base))           // ["#3b82f6", "#f63bdf", "#f6af3b", "#3bf652"]
 
-// Analogous (adjacent colors)
-getAnalogous(base)      // [c1, c2, c3]`,
+// Analogous (-30°, base, +30°)
+hexes(getAnalogous(base))          // ["#3bdff6", "#3b82f6", "#523bf6"]
+
+// Split complementary (base, +150°, +210°)
+hexes(getSplitComplementary(base)) // ["#3b82f6", "#f6523b", "#dff63b"]`,
     result: (
       <InteractiveDemo>
         {(baseColor) => (
@@ -289,21 +292,21 @@ const palette = generateTailwindPalette('#3b82f6')
 
 // Returns palette object:
 // {
-//   50: "#eff6ff",
-//   100: "#dbeafe",
-//   200: "#bfdbfe",
-//   300: "#93c5fd",
-//   400: "#60a5fa",
+//   50: "#ebf3fe",
+//   100: "#d8e6fd",
+//   200: "#b1cdfb",
+//   300: "#89b4fa",
+//   400: "#629bf8",
 //   500: "#3b82f6",  // Base color
-//   600: "#2563eb",
-//   700: "#1d4ed8",
-//   800: "#1e40af",
-//   900: "#1e3a8a",
-//   950: "#172554"
+//   600: "#326fd1",
+//   700: "#295bac",
+//   800: "#204887",
+//   900: "#183462",
+//   950: "#0f213e"
 // }
 
-// Use in your CSS or config
-module.exports = {
+// Use in your Tailwind config
+export default {
   theme: {
     colors: {
       primary: palette
@@ -343,14 +346,15 @@ const white = '#ffffff'
 const black = '#000000'
 
 // Get contrast ratio
-getContrast(bg, white)  // 4.5 (number)
-getContrast(bg, black)  // 7.2 (number)
+getContrast(bg, white)  // 3.68 (3.6779...)
+getContrast(bg, black)  // 5.71 (5.7097...)
 
-// Check if readable (WCAG AA)
-isReadable(bg, white)  // true if >= 4.5:1
+// Check if readable (WCAG AA, normal text needs 4.5:1)
+isReadable(white, bg)  // false
+isReadable(black, bg)  // true
 
-// Get suggested readable color
-getReadableColor(bg)   // Returns black or white
+// Get suggested readable color (black or white)
+getReadableColor(bg).toHex()  // "#000000"
 
 // WCAG Guidelines:
 // AA Normal Text: 4.5:1
@@ -426,16 +430,18 @@ const rainbow = createGradient([
   { color: '#0000ff', position: 80 },
   { color: '#8b00ff', position: 100 }
 ], { angle: 135 })
+// "linear-gradient(135deg, #ff0000 0%, #ff7f00 20%, #ffff00 40%, #00ff00 60%, #0000ff 80%, #8b00ff 100%)"
 
 // Radial gradient
 const radial = createGradient([
   { color: '#ff0000', position: 0 },
   { color: '#0000ff', position: 100 }
-], { type: 'radial' })`,
+], { type: 'radial' })
+// "radial-gradient(circle, #ff0000 0%, #0000ff 100%)"`,
     result: (
       <InteractiveDemo>
         {(baseColor) => {
-          const c = color(baseColor)
+          const c = color(baseColor)!
 
           // Create gradient stops with position
           const twoColorStops = [
@@ -487,22 +493,22 @@ const radial = createGradient([
     description: 'Convert colors between all supported formats: HEX, RGB, HSL, HSV, HWB, CMYK.',
     code: `import { color } from '@oxog/colorkit'
 
-const c = color('#3b82f6')
+const c = color('#3b82f6')!
 
 // Get different formats
 c.toHex()        // "#3b82f6"
 c.toHex8()       // "#3b82f6ff" (with alpha)
 c.toRgb()        // { r: 59, g: 130, b: 246, a: 1 }
 c.toRgbString()  // "rgb(59, 130, 246)"
-c.toHsl()        // { h: 217, s: 91, l: 60, a: 1 }
-c.toHslString()  // "hsl(217, 91%, 60%)"
-c.toHsv()        // { h: 217, s: 76, v: 96, a: 1 }
-c.toHwb()        // { h: 217, w: 23, b: 4, a: 1 }
-c.toCmyk()       // { c: 76, m: 47, y: 0, k: 4 }`,
+c.toHsl()        // { h: 217, s: 91.2, l: 59.8, a: 1 }
+c.toHslString()  // "hsl(217, 91.2%, 59.8%)"
+c.toHsv()        // { h: 217.2, s: 76, v: 96.5, a: 1 }
+c.toHwb()        // { h: 217.2, w: 23.1, b: 3.5, a: 1 }
+c.toCmyk()       // { c: 76, m: 47.2, y: 0, k: 3.5, a: 1 }`,
     result: (
       <InteractiveDemo>
         {(baseColor) => {
-          const c = color(baseColor)
+          const c = color(baseColor)!
           const rgb = c.toRgb()
           const hsl = c.toHsl()
           const hsv = c.toHsv()

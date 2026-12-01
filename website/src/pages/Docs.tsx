@@ -68,7 +68,7 @@ export function Docs() {
       <div className="docs-content">
         <h1><span className="gradient-text">Documentation</span></h1>
         <p className="docs-intro">
-          Complete guide to ColorKit - the professional color manipulation library for JavaScript and TypeScript.
+          Complete guide to ColorKit - a zero-dependency color manipulation and headless color picker library for JavaScript and TypeScript.
         </p>
 
         {/* Installation */}
@@ -82,7 +82,7 @@ yarn add @oxog/colorkit
 pnpm add @oxog/colorkit`} />
 
           <div className="doc-note">
-            <strong>Bundle Size:</strong> ColorKit is tree-shakeable. Import only what you need for optimal bundle size. Core functions are under 4KB gzipped.
+            <strong>Bundle Size:</strong> ColorKit is tree-shakeable and has no dependencies. The full build is about 10 KB gzipped; the <code>@oxog/colorkit/core</code> entry (a minimal RGB/HEX color class) is under 1 KB gzipped.
           </div>
         </section>
 
@@ -92,48 +92,51 @@ pnpm add @oxog/colorkit`} />
           <p>Get started with ColorKit in seconds:</p>
           <CodeBlock language="typescript" code={`import { color, mix, getTriadic } from '@oxog/colorkit'
 
-// Create a color from any format
-const blue = color('#3b82f6')
+// Create a color from any format (color() returns null for invalid input)
+const blue = color('#3b82f6')!
 
 // Convert to different formats
 console.log(blue.toHex())        // "#3b82f6"
 console.log(blue.toRgbString())  // "rgb(59, 130, 246)"
-console.log(blue.toHslString())  // "hsl(217, 91%, 60%)"
+console.log(blue.toHslString())  // "hsl(217, 91.2%, 59.8%)"
 
-// Manipulate colors
-const lighter = blue.lighten(20)
-const darker = blue.darken(20)
-const complementary = blue.spin(180)
+// Manipulate colors (every method returns a new color)
+const lighter = blue.lighten(20)       // #9dc0fa
+const darker = blue.darken(20)         // #094fc2
+const complementary = blue.spin(180)   // #f6af3b
 
-// Mix colors
-const purple = mix('#3b82f6', '#ef4444', 0.5)
+// Mix colors (ratio 0-1)
+const purple = mix('#3b82f6', '#ef4444', 0.5)  // #95639d
 
 // Generate harmonies
-const [c1, c2, c3] = getTriadic('#3b82f6')`} />
+const [c1, c2, c3] = getTriadic('#3b82f6')  // #3b82f6, #f63b82, #82f63b`} />
         </section>
 
         {/* Color Creation */}
         <section id="color-creation" className="doc-section">
           <h2>Color Creation</h2>
-          <p>ColorKit accepts colors in many formats. Use the <code>color()</code> function to create a Color instance:</p>
+          <p>ColorKit accepts colors in many formats. Use the <code>color()</code> function to create a Color instance. It returns <code>null</code> when the input is not a valid color, so check the result (or use <code>!</code> for literals you know are valid):</p>
 
           <h3>Supported Formats</h3>
           <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
 
 // HEX formats
 color('#f00')           // 3-digit hex
+color('#f008')          // 4-digit hex with alpha
 color('#ff0000')        // 6-digit hex
 color('#ff0000ff')      // 8-digit hex with alpha
 
 // RGB formats
 color('rgb(255, 0, 0)')
 color('rgba(255, 0, 0, 0.5)')
+color('rgb(255 0 0 / 50%)')   // CSS Color 4 syntax
 color({ r: 255, g: 0, b: 0 })
 color({ r: 255, g: 0, b: 0, a: 0.5 })
 
 // HSL formats
 color('hsl(0, 100%, 50%)')
 color('hsla(0, 100%, 50%, 0.5)')
+color('hsl(0.5turn 100% 50%)')  // deg, rad, grad and turn units
 color({ h: 0, s: 100, l: 50 })
 
 // HSV/HSB format
@@ -141,28 +144,36 @@ color('hsv(0, 100%, 100%)')
 color({ h: 0, s: 100, v: 100 })
 
 // HWB format
+color('hwb(0 0% 0%)')
 color({ h: 0, w: 0, b: 0 })
 
-// Named colors (140+ CSS colors)
+// Named colors (the 148 CSS colors, case-insensitive)
 color('red')
 color('coral')
-color('dodgerblue')`} />
+color('dodgerblue')
+
+// Invalid input
+color('not-a-color')    // null`} />
 
           <h3>Constructor Functions</h3>
           <p>For more control, use specific constructor functions:</p>
-          <CodeBlock language="typescript" code={`import { rgb, hsl, hsv, hex } from '@oxog/colorkit'
+          <CodeBlock language="typescript" code={`import { rgb, hsl, hsv, hwb, cmyk, hex } from '@oxog/colorkit'
 
-// RGB constructor
+// These always return a Color (out-of-range values are clamped)
 const red = rgb(255, 0, 0)
 const redWithAlpha = rgb(255, 0, 0, 0.5)
 
-// HSL constructor
+// HSL constructor (s and l in 0-100)
 const blue = hsl(240, 100, 50)
 
 // HSV constructor
 const green = hsv(120, 100, 100)
 
-// HEX parser
+// HWB and CMYK constructors
+const white = hwb(0, 100, 0)
+const cyan = cmyk(100, 0, 0, 0)
+
+// HEX parser (throws on an invalid HEX string)
 const yellow = hex('#ffff00')`} />
         </section>
 
@@ -172,29 +183,37 @@ const yellow = hex('#ffff00')`} />
           <p>Convert colors between any supported format:</p>
 
           <h3>Output Methods</h3>
-          <CodeBlock language="typescript" code={`const c = color('#3b82f6')
+          <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
+
+const c = color('#3b82f6')!
 
 // String outputs
-c.toHex()        // "#3b82f6"
-c.toHex8()       // "#3b82f6ff"
-c.toRgbString()  // "rgb(59, 130, 246)"
-c.toHslString()  // "hsl(217, 91%, 60%)"
+c.toHex()           // "#3b82f6"
+c.toHex8()          // "#3b82f6ff"
+c.toRgbString()     // "rgb(59, 130, 246)"
+c.toRgbaString()    // "rgba(59, 130, 246, 1)"
+c.toHslString()     // "hsl(217, 91.2%, 59.8%)"
+c.toHsvString()     // "hsv(217.2, 76%, 96.5%)"
+c.toHwbString()     // "hwb(217.2 23.1% 3.5%)"
+c.toCmykString()    // "cmyk(76%, 47.2%, 0%, 3.5%)"
+c.toString('hsl')   // "hsl(217, 91.2%, 59.8%)"
 
 // Object outputs
 c.toRgb()   // { r: 59, g: 130, b: 246, a: 1 }
-c.toHsl()   // { h: 217, s: 91, l: 60, a: 1 }
-c.toHsv()   // { h: 217, s: 76, v: 96, a: 1 }
-c.toHwb()   // { h: 217, w: 23, b: 4, a: 1 }
-c.toCmyk()  // { c: 76, m: 47, y: 0, k: 4 }
+c.toHsl()   // { h: 217, s: 91.2, l: 59.8, a: 1 }
+c.toHsv()   // { h: 217.2, s: 76, v: 96.5, a: 1 }
+c.toHwb()   // { h: 217.2, w: 23.1, b: 3.5, a: 1 }
+c.toCmyk()  // { c: 76, m: 47.2, y: 0, k: 3.5, a: 1 }
+c.toName()  // null (only exact CSS named colors have a name)
 
 // Individual channels
-c.red()     // 59
-c.green()   // 130
-c.blue()    // 246
-c.alpha()   // 1
-c.hue()     // 217
-c.saturation() // 91 (HSL)
-c.lightness()  // 60`} />
+c.red()         // 59
+c.green()       // 130
+c.blue()        // 246
+c.alpha()       // 1
+c.hue()         // 217
+c.saturation()  // 91.2 (HSL)
+c.lightness()   // 59.8`} />
 
           <h3>Standalone Conversion Functions</h3>
           <CodeBlock language="typescript" code={`import {
@@ -209,8 +228,15 @@ c.lightness()  // 60`} />
   cmykToRgb
 } from '@oxog/colorkit'
 
-const rgb = hexToRgb('#ff0000')  // { r: 255, g: 0, b: 0 }
-const hsl = rgbToHsl(rgb)        // { h: 0, s: 100, l: 50 }`} />
+const rgb = hexToRgb('#ff0000')  // { r: 255, g: 0, b: 0, a: 1 }
+const hsl = rgbToHsl(rgb)        // { h: 0, s: 100, l: 50, a: 1 }
+hslToRgb(hsl)                    // { r: 255, g: 0, b: 0, a: 1 }
+rgbToHsv(rgb)                    // { h: 0, s: 100, v: 100, a: 1 }
+hsvToRgb({ h: 120, s: 100, v: 100 })   // { r: 0, g: 255, b: 0, a: 1 }
+rgbToHwb(rgb)                    // { h: 0, w: 0, b: 0, a: 1 }
+hwbToRgb({ h: 240, w: 0, b: 0 })       // { r: 0, g: 0, b: 255, a: 1 }
+rgbToCmyk(rgb)                   // { c: 0, m: 100, y: 100, k: 0, a: 1 }
+cmykToRgb({ c: 0, m: 0, y: 100, k: 0 })  // { r: 255, g: 255, b: 0, a: 1 }`} />
         </section>
 
         {/* Manipulation */}
@@ -219,71 +245,80 @@ const hsl = rgbToHsl(rgb)        // { h: 0, s: 100, l: 50 }`} />
           <p>All manipulation methods return a new Color instance, keeping the original unchanged:</p>
 
           <h3>Lightness & Darkness</h3>
-          <CodeBlock language="typescript" code={`const c = color('#3b82f6')
+          <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
 
-// Lighten by percentage (0-100)
-c.lighten(20)   // Increase lightness by 20%
-c.lighten(50)   // Increase lightness by 50%
+const c = color('#3b82f6')!
 
-// Darken by percentage (0-100)
-c.darken(20)    // Decrease lightness by 20%
-c.darken(50)    // Decrease lightness by 50%
+// Lighten by percentage points of HSL lightness (0-100)
+c.lighten(20)   // #9dc0fa
+c.lighten(50)   // #ffffff (lightness is capped at 100)
 
-// Brighten (RGB-based)
-c.brighten(20)  // Increase brightness
+// Darken by percentage points (0-100)
+c.darken(20)    // #094fc2
+c.darken(50)    // #021430
+
+// Brighten (moves RGB channels towards white)
+c.brighten(20)  // #629bf8
 
 // Set specific lightness
-c.setLightness(75)`} />
+c.setLightness(75)  // #85b1f9`} />
 
           <h3>Saturation</h3>
-          <CodeBlock language="typescript" code={`const c = color('#3b82f6')
+          <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
+
+const c = color('#3b82f6')!
 
 // Increase saturation
-c.saturate(20)    // More vivid
+c.saturate(20)    // #3280ff
 
 // Decrease saturation
-c.desaturate(20)  // More muted
+c.desaturate(20)  // #4f87e2
 
 // Remove all saturation
-c.grayscale()     // Convert to gray
+c.grayscale()     // #919191
 
 // Set specific saturation
-c.setSaturation(50)`} />
+c.setSaturation(50)  // #658ccc`} />
 
           <h3>Hue Rotation</h3>
-          <CodeBlock language="typescript" code={`const c = color('#3b82f6')
+          <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
 
-// Rotate hue by degrees
-c.spin(90)      // Rotate 90° clockwise
-c.spin(-90)     // Rotate 90° counter-clockwise
-c.spin(180)     // Get complement
+const c = color('#3b82f6')!
+
+// Rotate hue by degrees (hues wrap around)
+c.spin(90)      // #f63bdf
+c.spin(-90)     // #3bf652
+c.spin(180)     // #f6af3b (same as c.complement())
 
 // Set specific hue
-c.setHue(120)   // Set to green hue`} />
+c.setHue(120)   // #3bf63b`} />
 
           <h3>Other Operations</h3>
-          <CodeBlock language="typescript" code={`const c = color('#3b82f6')
+          <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
 
-// Invert color
-c.invert()
+const c = color('#3b82f6')!
 
-// Set alpha/opacity
-c.setAlpha(0.5)
-c.fade(20)      // Reduce alpha by 20%
-c.opaquer(20)   // Increase alpha by 20%
+// Invert the RGB channels
+c.invert()      // #c47d09
 
-// Negate (invert RGB channels)
-c.negate()`} />
+// Alpha / opacity (0-1)
+c.setAlpha(0.5).toRgbaString()   // "rgba(59, 130, 246, 0.5)"
+c.fade(0.2).toRgbaString()       // "rgba(59, 130, 246, 0.2)" (sets alpha)
+c.fadeOut(0.2).toRgbaString()    // "rgba(59, 130, 246, 0.8)" (alpha - 0.2)
+c.setAlpha(0.5).fadeIn(0.2).toRgbaString()  // "rgba(59, 130, 246, 0.7)"
+c.setAlpha(0.5).opaque().alpha()            // 1`} />
 
           <h3>Standalone Functions</h3>
           <CodeBlock language="typescript" code={`import { lighten, darken, saturate, spin, grayscale } from '@oxog/colorkit'
 
-// All functions work with any color input
-lighten('#3b82f6', 20)
-darken({ r: 59, g: 130, b: 246 }, 20)
-saturate('rgb(59, 130, 246)', 20)
-spin('hsl(217, 91%, 60%)', 90)
-grayscale('#3b82f6')`} />
+// All functions accept any color input and return a new Color
+lighten('#3b82f6', 20)                  // #9dc0fa
+darken({ r: 59, g: 130, b: 246 }, 20)   // #094fc2
+saturate('rgb(59, 130, 246)', 20)       // #3280ff
+spin('hsl(217, 91%, 60%)', 90)          // #f63ce0
+grayscale('#3b82f6')                    // #919191
+
+// Invalid input throws Error('Invalid color: ...')`} />
         </section>
 
         {/* Mixing */}
@@ -296,37 +331,38 @@ grayscale('#3b82f6')`} />
 const red = '#ff0000'
 const blue = '#0000ff'
 
-// Mix two colors (ratio 0-1)
-mix(red, blue, 0.5)   // 50% each = purple
-mix(red, blue, 0.25)  // 75% red, 25% blue
+// Mix two colors (ratio 0-1: 0 = first color, 1 = second, default 0.5)
+mix(red, blue, 0.5)   // #800080 (purple)
+mix(red, blue, 0.25)  // #bf0040 (75% red, 25% blue)
 
-// Tint = mix with white
-tint(red, 50)   // 50% white mixed in
+// Tint = mix with white (amount 0-100, default 10)
+tint(red, 50)   // #ff8080
 
-// Shade = mix with black
-shade(red, 50)  // 50% black mixed in
+// Shade = mix with black (amount 0-100, default 10)
+shade(red, 50)  // #800000
 
-// Tone = mix with gray
-tone(red, 50)   // 50% gray mixed in`} />
+// Tone = mix with gray (amount 0-100, default 10)
+tone(red, 50)   // #c04040`} />
 
           <h3>Blend Modes</h3>
+          <p><code>blend(top, bottom, mode)</code> implements the separable blend modes of the W3C Compositing spec, with the first color as the top layer:</p>
           <CodeBlock language="typescript" code={`import { blend } from '@oxog/colorkit'
 
-const base = '#3b82f6'
-const overlay = '#ff0000'
+const top = '#ff0000'
+const bottom = '#3b82f6'
 
-// Standard blend modes
-blend(base, overlay, 'multiply')
-blend(base, overlay, 'screen')
-blend(base, overlay, 'overlay')
-blend(base, overlay, 'darken')
-blend(base, overlay, 'lighten')
-blend(base, overlay, 'colorDodge')
-blend(base, overlay, 'colorBurn')
-blend(base, overlay, 'hardLight')
-blend(base, overlay, 'softLight')
-blend(base, overlay, 'difference')
-blend(base, overlay, 'exclusion')`} />
+blend(top, bottom, 'normal')       // #ff0000
+blend(top, bottom, 'multiply')     // #3b0000
+blend(top, bottom, 'screen')       // #ff82f6
+blend(top, bottom, 'overlay')      // #7605ed
+blend(top, bottom, 'darken')       // #3b0000
+blend(top, bottom, 'lighten')      // #ff82f6
+blend(top, bottom, 'color-dodge')  // #ff82f6
+blend(top, bottom, 'color-burn')   // #3b0000
+blend(top, bottom, 'hard-light')   // #ff0000
+blend(top, bottom, 'soft-light')   // #7b42ed
+blend(top, bottom, 'difference')   // #c482f6
+blend(top, bottom, 'exclusion')    // #c482f6`} />
         </section>
 
         {/* Harmony */}
@@ -344,30 +380,32 @@ blend(base, overlay, 'exclusion')`} />
 } from '@oxog/colorkit'
 
 const base = '#3b82f6'
+const hexes = (colors: { toHex(): string }[]) => colors.map((c) => c.toHex())
 
-// Complementary (opposite on color wheel)
-getComplementary(base)
-// Returns: [original, complement] (180° apart)
+// Complementary (opposite on the color wheel)
+hexes(getComplementary(base))
+// ["#f6af3b"]
 
-// Triadic (3 colors equally spaced)
-getTriadic(base)
-// Returns: [c1, c2, c3] (120° apart)
+// Triadic (3 colors, 120° apart)
+hexes(getTriadic(base))
+// ["#3b82f6", "#f63b82", "#82f63b"]
 
-// Tetradic / Square (4 colors)
-getTetradic(base)
-// Returns: [c1, c2, c3, c4] (90° apart)
+// Tetradic / square (4 colors, 90° apart)
+hexes(getTetradic(base))
+// ["#3b82f6", "#f63bdf", "#f6af3b", "#3bf652"]
 
-// Analogous (adjacent colors)
-getAnalogous(base, { count: 5, angle: 30 })
-// Returns: 5 colors, 30° apart
+// Analogous (adjacent colors; default 3 colors, 30° apart)
+hexes(getAnalogous(base))
+// ["#3bdff6", "#3b82f6", "#523bf6"]
+hexes(getAnalogous(base, { count: 5, angle: 30 }))
+// ["#3bf6af", "#3bdff6", "#3b82f6", "#523bf6", "#af3bf6"]
 
-// Split Complementary
-getSplitComplementary(base)
-// Returns: [original, splitLeft, splitRight]
+// Split complementary (base, +150°, +210°)
+hexes(getSplitComplementary(base))
+// ["#3b82f6", "#f6523b", "#dff63b"]
 
-// Monochromatic (same hue, different lightness)
-getMonochromatic(base, 5)
-// Returns: 5 variations of the same hue`} />
+// Monochromatic: the base plus "count" lightness variations
+getMonochromatic(base, 3).length  // 4`} />
         </section>
 
         {/* Palette */}
@@ -378,51 +416,55 @@ getMonochromatic(base, 5)
           <CodeBlock language="typescript" code={`import { generateTailwindPalette } from '@oxog/colorkit'
 
 const palette = generateTailwindPalette('#3b82f6')
-// Returns: {
-//   50:  Color,  // lightest
-//   100: Color,
-//   200: Color,
-//   300: Color,
-//   400: Color,
-//   500: Color,  // base color
-//   600: Color,
-//   700: Color,
-//   800: Color,
-//   900: Color,
-//   950: Color   // darkest
+// {
+//   50:  "#ebf3fe",  // lightest
+//   100: "#d8e6fd",
+//   200: "#b1cdfb",
+//   300: "#89b4fa",
+//   400: "#629bf8",
+//   500: "#3b82f6",  // base color
+//   600: "#326fd1",
+//   700: "#295bac",
+//   800: "#204887",
+//   900: "#183462",
+//   950: "#0f213e"   // darkest
 // }
 
-// Use in Tailwind config
-module.exports = {
+// The values are HEX strings, so they can go straight into a Tailwind config
+export default {
   theme: {
     extend: {
       colors: {
-        primary: Object.fromEntries(
-          Object.entries(palette).map(([k, v]) => [k, v.toHex()])
-        )
+        primary: palette
       }
     }
   }
 }`} />
 
           <h3>Tints, Shades, and Tones</h3>
-          <CodeBlock language="typescript" code={`import { generateTints, generateShades, generateTones } from '@oxog/colorkit'
+          <CodeBlock language="typescript" code={`import { generateTints, generateShades, generateTones, generatePalette } from '@oxog/colorkit'
 
-// Generate 5 tints (lighter variations)
-const tints = generateTints('#3b82f6', 5)
+// 5 tints: the base color evenly towards white
+generateTints('#3b82f6', 5).map((c) => c.toHex())
+// ["#3b82f6", "#6ca1f8", "#9dc1fb", "#cee0fd", "#ffffff"]
 
-// Generate 5 shades (darker variations)
-const shades = generateShades('#3b82f6', 5)
+// 5 shades: the base color evenly towards black
+generateShades('#3b82f6', 5).map((c) => c.toHex())
+// ["#3b82f6", "#0a59db", "#073c92", "#031e49", "#000000"]
 
-// Generate 5 tones (muted variations)
-const tones = generateTones('#3b82f6', 5)`} />
+// 5 tones: the base color mixed with more and more gray
+generateTones('#3b82f6', 5).map((c) => c.toHex())
+// ["#3b82f6", "#4982de", "#5781c7", "#6481af", "#728098"]
+
+// Tints and shades in one object (keys 50, 150, 250, 350, 450, 500, 600, ..., 950)
+generatePalette('#3b82f6', { tints: 5, shades: 5 })[500]  // "#3b82f6"`} />
 
           <h3>Custom Scale</h3>
           <CodeBlock language="typescript" code={`import { generateScale } from '@oxog/colorkit'
 
-// Generate a scale between two colors
-const scale = generateScale('#3b82f6', '#ef4444', 10)
-// Returns 10 colors transitioning from blue to red`} />
+// Evenly interpolate between two colors (endpoints included)
+generateScale('#3b82f6', '#ef4444', 5).map((c) => c.toHex())
+// ["#3b82f6", "#6873ca", "#95639d", "#c25471", "#ef4444"]`} />
         </section>
 
         {/* Accessibility */}
@@ -431,38 +473,39 @@ const scale = generateScale('#3b82f6', '#ef4444', 10)
           <p>ColorKit includes comprehensive WCAG accessibility tools:</p>
 
           <h3>Contrast Ratio</h3>
-          <CodeBlock language="typescript" code={`import { getContrast, isReadable, getReadableColor } from '@oxog/colorkit'
+          <CodeBlock language="typescript" code={`import { getContrast, isReadable, getReadableColor, suggestForeground } from '@oxog/colorkit'
 
 const bg = '#3b82f6'
 const text = '#ffffff'
 
-// Get contrast ratio (1-21)
-const ratio = getContrast(bg, text)  // e.g., 4.53
+// Contrast ratio (1-21)
+getContrast(text, bg)   // 3.68 (3.6779...)
 
-// Check readability (WCAG AA = 4.5:1 for normal text)
-isReadable(bg, text)                   // true/false
-isReadable(bg, text, { level: 'AAA' }) // AAA = 7:1
+// isReadable(foreground, background, level = 'AA', size = 'normal')
+isReadable(text, bg)                    // false (needs 4.5:1)
+isReadable(text, bg, 'AA', 'large')     // true (needs 3:1)
+isReadable('#000000', bg, 'AAA')        // false (5.71:1 < 7:1)
 
-// Get a readable text color for any background
-getReadableColor(bg)  // Returns black or white
+// Black or white, whichever has more contrast
+getReadableColor(bg).toHex()  // "#000000"
+suggestForeground(bg)         // "#ffffff"
 
-// WCAG Guidelines:
+// WCAG 2.x thresholds:
 // AA Normal Text:  4.5:1
 // AA Large Text:   3:1
 // AAA Normal Text: 7:1
 // AAA Large Text:  4.5:1`} />
 
           <h3>Luminance</h3>
-          <CodeBlock language="typescript" code={`import { getLuminance, isDark, isLight } from '@oxog/colorkit'
+          <CodeBlock language="typescript" code={`import { color, getLuminance } from '@oxog/colorkit'
 
-const c = '#3b82f6'
+// Relative luminance (0-1)
+getLuminance('#3b82f6')  // 0.235 (0.2354...)
 
-// Get relative luminance (0-1)
-getLuminance(c)  // 0.24
-
-// Check if color is dark or light
-isDark(c)   // true (luminance < 0.5)
-isLight(c)  // false`} />
+// Dark/light check on a Color instance
+const c = color('#3b82f6')!
+c.isDark()   // true
+c.isLight()  // false`} />
         </section>
 
         {/* Gradients */}
@@ -472,47 +515,42 @@ isLight(c)  // false`} />
           <h3>Create CSS Gradients</h3>
           <CodeBlock language="typescript" code={`import { createGradient } from '@oxog/colorkit'
 
-// Linear gradient (default)
-createGradient(['#ff0000', '#0000ff'])
+// Linear gradient (default angle 90deg); positions are percentages
+createGradient([
+  { color: '#ff0000', position: 0 },
+  { color: '#0000ff', position: 100 }
+])
 // "linear-gradient(90deg, #ff0000 0%, #0000ff 100%)"
 
-// With custom direction
-createGradient(['#ff0000', '#0000ff'], { direction: '45deg' })
-
-// Multiple color stops
-createGradient(['#ff0000', '#00ff00', '#0000ff'])
-
-// With custom stops
+// Custom angle and more stops
 createGradient([
-  { color: '#ff0000', stop: 0 },
-  { color: '#00ff00', stop: 30 },
-  { color: '#0000ff', stop: 100 }
-])
+  { color: '#ff0000', position: 0 },
+  { color: '#00ff00', position: 30 },
+  { color: '#0000ff', position: 100 }
+], { angle: 45 })
+// "linear-gradient(45deg, #ff0000 0%, #00ff00 30%, #0000ff 100%)"
 
 // Radial gradient
-createGradient(['#ff0000', '#0000ff'], {
-  type: 'radial',
-  shape: 'circle',
-  position: 'center'
-})
-
-// Conic gradient
-createGradient(['#ff0000', '#00ff00', '#0000ff'], {
-  type: 'conic'
-})`} />
+createGradient([
+  { color: '#ff0000', position: 0 },
+  { color: '#0000ff', position: 100 }
+], { type: 'radial' })
+// "radial-gradient(circle, #ff0000 0%, #0000ff 100%)"`} />
 
           <h3>Parse Gradients</h3>
           <CodeBlock language="typescript" code={`import { parseGradient } from '@oxog/colorkit'
 
-const gradient = parseGradient('linear-gradient(90deg, #ff0000, #0000ff)')
-// Returns: {
+parseGradient('linear-gradient(90deg, #ff0000 0%, #0000ff 100%)')
+// {
 //   type: 'linear',
-//   direction: '90deg',
+//   angle: 90,
 //   stops: [
-//     { color: Color, stop: 0 },
-//     { color: Color, stop: 100 }
+//     { color: '#ff0000', position: 0 },
+//     { color: '#0000ff', position: 100 }
 //   ]
-// }`} />
+// }
+
+parseGradient('not a gradient')  // null`} />
         </section>
 
         {/* Utilities */}
@@ -522,58 +560,64 @@ const gradient = parseGradient('linear-gradient(90deg, #ff0000, #0000ff)')
           <h3>Random Colors</h3>
           <CodeBlock language="typescript" code={`import { randomColor, randomHex, randomPalette } from '@oxog/colorkit'
 
-// Generate random color
+// Random color
 randomColor()
 
 // With constraints
 randomColor({
-  hue: [180, 240],        // Hue range (blue-ish)
-  saturation: [70, 100],  // Saturation range
-  lightness: [40, 60],    // Lightness range
-  luminance: 'light'      // 'light', 'dark', or 'any'
+  hue: [180, 240],        // hue range (blue-ish)
+  saturation: [70, 100],  // saturation range
+  luminance: 'light',     // 'light' or 'dark'
+  alpha: 1
 })
 
-// Random HEX string
-randomHex()  // "#a3f7c2"
+// Random HEX string, e.g. "#a3f7c2"
+randomHex()
 
-// Random palette
-randomPalette(5)  // 5 harmonious random colors`} />
+// Array of 5 random colors
+randomPalette(5)`} />
 
           <h3>Color Distance</h3>
           <CodeBlock language="typescript" code={`import { colorDistance, deltaE } from '@oxog/colorkit'
 
 // Euclidean distance in RGB space
-colorDistance('#ff0000', '#00ff00')
+colorDistance('#ff0000', '#00ff00')  // 360.62 (360.6244...)
 
 // Delta E (perceptual difference)
-deltaE('#ff0000', '#ff0100')  // Very small = similar colors`} />
+deltaE('#ff0000', '#ff0100')  // 0.07 (0.0727...) - very similar colors`} />
 
           <h3>Named Colors</h3>
-          <CodeBlock language="typescript" code={`import { getNamedColor, findClosestNamedColor, namedColors } from '@oxog/colorkit'
+          <CodeBlock language="typescript" code={`import { color, getNamedColor, findClosestNamedColor, rgbToName, namedColors } from '@oxog/colorkit'
 
-// Get color by name
-getNamedColor('coral')  // Color instance
+// Look up a name (case-insensitive) - returns an RGBA object or null
+getNamedColor('coral')  // { r: 255, g: 127, b: 80, a: 1 }
 
-// Find closest named color
-findClosestNamedColor('#ff7f50')  // 'coral'
+// Exact match only
+rgbToName({ r: 255, g: 127, b: 80 })  // "coral"
+color('#ff7f50')!.toName()            // "coral"
 
-// Get all named colors
-namedColors  // Map of 140+ CSS color names`} />
+// Closest named color for an RGB object
+findClosestNamedColor({ r: 255, g: 126, b: 79 })  // "coral"
+
+// All 148 CSS color names
+namedColors.length  // 148`} />
 
           <h3>Validation</h3>
-          <CodeBlock language="typescript" code={`import { isValidColor, detectFormat } from '@oxog/colorkit'
+          <CodeBlock language="typescript" code={`import { isValidColor, parseColor } from '@oxog/colorkit'
 
-// Check if string is a valid color
-isValidColor('#ff0000')  // true
-isValidColor('red')      // true
-isValidColor('invalid')  // false
+// Check if a string is a valid color
+isValidColor('#ff0000')           // true
+isValidColor('rgb(1 2 3 / 50%)')  // true
+isValidColor('red')               // true
+isValidColor('invalid')           // false
 
-// Detect color format
-detectFormat('#ff0000')       // 'hex'
-detectFormat('#ff0000ff')     // 'hex8'
-detectFormat('rgb(255,0,0)')  // 'rgb'
-detectFormat('hsl(0,100%,50%)')  // 'hsl'
-detectFormat('red')           // 'named'`} />
+// Parse and detect the format
+parseColor('#ff0000')          // { valid: true, color: { r: 255, g: 0, b: 0, a: 1 }, format: 'hex' }
+parseColor('#ff0000ff').format        // 'hex8'
+parseColor('rgb(255,0,0)').format     // 'rgb'
+parseColor('hsl(0,100%,50%)').format  // 'hsl'
+parseColor('red').format              // 'name'
+parseColor('invalid')          // { valid: false, color: null, format: null }`} />
         </section>
 
         {/* TypeScript */}
@@ -582,7 +626,8 @@ detectFormat('red')           // 'named'`} />
           <p>ColorKit is written in TypeScript and provides full type definitions:</p>
 
           <h3>Type Imports</h3>
-          <CodeBlock language="typescript" code={`import type {
+          <CodeBlock language="typescript" code={`import { color } from '@oxog/colorkit'
+import type {
   RgbColor,
   RgbaColor,
   HslColor,
@@ -597,29 +642,29 @@ detectFormat('red')           // 'named'`} />
 } from '@oxog/colorkit'
 
 // Example usage
-function processColor(input: ColorInput): RgbaColor {
-  const c = color(input)
-  return c.toRgb()
+function processColor(input: ColorInput): RgbaColor | null {
+  const c = color(input)   // Color | null
+  return c ? c.toRgb() : null
 }
 
 // ColorInput accepts:
-// - string (hex, rgb, hsl, hsv, named)
+// - string (hex, rgb, hsl, hsv, hwb, named)
 // - RgbColor | RgbaColor
 // - HslColor | HslaColor
 // - HsvColor | HsvaColor
-// - HwbColor
+// - HwbColor | CmykColor
 // - Color instance`} />
 
           <h3>Color Class</h3>
           <CodeBlock language="typescript" code={`import { Color, ColorClass } from '@oxog/colorkit'
 
-// Color is an alias for ColorClass
+// Color is an alias for ColorClass; the constructor takes RGB(A) channels
 const c: Color = new ColorClass(255, 0, 0)
 
 // All methods are fully typed
-c.lighten(20)  // Returns Color
-c.toRgb()      // Returns RgbaColor
-c.toHex()      // Returns string`} />
+c.lighten(20)  // Color
+c.toRgb()      // RgbaColor
+c.toHex()      // string`} />
 
           <div className="doc-tip">
             <strong>Tip:</strong> Use your IDE's autocomplete to explore all available methods and their types. ColorKit provides comprehensive JSDoc comments for all public APIs.

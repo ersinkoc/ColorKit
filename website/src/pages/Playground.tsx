@@ -14,26 +14,33 @@ import {
   isReadable,
   randomColor
 } from '@oxog/colorkit'
+
+// color() returns the Color interface (ColorClass implements it)
+type Color = NonNullable<ReturnType<typeof createColor>>
 import { CodeBlock } from '../components/CodeBlock'
 import './Playground.css'
 
 type TabType = 'sliders' | 'harmonies' | 'contrast' | 'export'
 
 export function Playground() {
-  const [color, setColor] = useState(createColor('#3b82f6'))
+  const [color, setColor] = useState<Color>(createColor('#3b82f6')!)
   const [input, setInput] = useState('#3b82f6')
   const [activeTab, setActiveTab] = useState<TabType>('sliders')
   const [copied, setCopied] = useState<string | null>(null)
   const [contrastBg, setContrastBg] = useState('#ffffff')
+  const [contrastBgInput, setContrastBgInput] = useState('#ffffff')
+
+  const updateContrastBg = (value: string) => {
+    setContrastBgInput(value)
+    const c = createColor(value)
+    if (c) setContrastBg(c.toHex())
+  }
 
   const updateColor = useCallback((value: string) => {
     setInput(value)
-    try {
-      const c = createColor(value)
-      setColor(c)
-    } catch {
-      // Invalid color, don't update
-    }
+    // color() returns null for input that is not (yet) a valid color: keep the last valid one
+    const c = createColor(value)
+    if (c) setColor(c)
   }, [])
 
   const handleRandomColor = () => {
@@ -451,15 +458,15 @@ export function Playground() {
                     <input
                       type="color"
                       value={contrastBg}
-                      onChange={(e) => setContrastBg(e.target.value)}
+                      onChange={(e) => updateContrastBg(e.target.value)}
                     />
                     <input
                       type="text"
-                      value={contrastBg}
-                      onChange={(e) => setContrastBg(e.target.value)}
+                      value={contrastBgInput}
+                      onChange={(e) => updateContrastBg(e.target.value)}
                     />
-                    <button onClick={() => setContrastBg('#ffffff')}>White</button>
-                    <button onClick={() => setContrastBg('#000000')}>Black</button>
+                    <button onClick={() => updateContrastBg('#ffffff')}>White</button>
+                    <button onClick={() => updateContrastBg('#000000')}>Black</button>
                   </div>
                 </div>
 
@@ -489,10 +496,10 @@ export function Playground() {
           {activeTab === 'export' && (
             <div className="export-panel">
               <CodeBlock
-                code={`import { color, getTriadic, generatePalette } from '@oxog/colorkit'
+                code={`import { color, getTriadic } from '@oxog/colorkit'
 
-// Create color from any format
-const myColor = color('${hex}')
+// Create color from any format (color() returns null for invalid input)
+const myColor = color('${hex}')!
 
 // Get all formats
 myColor.toHex()      // "${hex}"
@@ -504,7 +511,7 @@ myColor.toRgb()   // { r: ${rgb.r}, g: ${rgb.g}, b: ${rgb.b}, a: ${rgb.a} }
 myColor.toHsl()   // { h: ${hsl.h}, s: ${hsl.s}, l: ${hsl.l}, a: ${hsl.a} }
 myColor.toHsv()   // { h: ${hsv.h}, s: ${hsv.s}, v: ${hsv.v}, a: ${hsv.a} }
 myColor.toHwb()   // { h: ${hwb.h}, w: ${hwb.w}, b: ${hwb.b}, a: ${hwb.a} }
-myColor.toCmyk()  // { c: ${cmyk.c}, m: ${cmyk.m}, y: ${cmyk.y}, k: ${cmyk.k} }
+myColor.toCmyk()  // { c: ${cmyk.c}, m: ${cmyk.m}, y: ${cmyk.y}, k: ${cmyk.k}, a: ${rgb.a} }
 
 // Manipulate colors
 myColor.lighten(20).toHex()    // "${color.lighten(20).toHex()}"
@@ -515,7 +522,8 @@ myColor.spin(180).toHex()      // "${color.spin(180).toHex()}"
 myColor.invert().toHex()       // "${color.invert().toHex()}"
 
 // Generate harmonies
-getTriadic('${hex}')  // [${triadic.map(c => `"${c.toHex()}"`).join(', ')}]`}
+getTriadic('${hex}').map((c) => c.toHex())
+// [${triadic.map(c => `"${c.toHex()}"`).join(', ')}]`}
                 language="typescript"
               />
             </div>

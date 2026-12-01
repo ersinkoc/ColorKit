@@ -7,7 +7,7 @@ export function Api() {
     <div className="api-page">
       <h1><span className="gradient-text">API Reference</span></h1>
       <p className="api-intro">
-        Complete API documentation for ColorKit. Click on any category to expand.
+        Signatures and examples for the most used ColorKit APIs. The Docs page covers the rest of the exports.
       </p>
 
       {apiData.map((category) => (
