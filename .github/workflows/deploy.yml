@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      # the site imports the library from the repo root (file:..), so rebuild when it changes
       - 'src/**'
       - 'package.json'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 permissions:
