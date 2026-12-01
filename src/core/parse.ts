@@ -76,7 +76,7 @@ export function parseColor(input: ColorInput): ColorClass | null {
   }
 
   if (typeof input === 'object' && input !== null) {
-    return parseObject(input as object)
+    return parseObject(input)
   }
 
   return null

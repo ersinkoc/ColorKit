@@ -393,5 +393,5 @@ export function color(input: number | ColorInput, g?: number, b?: number, a?: nu
   if (typeof input === 'number') {
     return new ColorClass(input, g!, b!, a)
   }
-  return parseColor(input as ColorInput)
+  return parseColor(input)
 }

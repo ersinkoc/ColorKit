@@ -1,6 +1,6 @@
 import type { ColorInput } from '../types.js'
 import { toColor } from '../core/parse.js'
-import { ColorClass } from '../core/color.js'
+import { type ColorClass } from '../core/color.js'
 import { mix } from '../mixing/mix.js'
 
 /**

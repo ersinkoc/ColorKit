@@ -320,12 +320,12 @@ describe('ColorClass equals method', () => {
 describe('color factory function', () => {
   it('creates color from RGB numbers', () => {
     const c = color(255, 0, 0)
-    expect(c!.toHex()).toBe('#ff0000')
+    expect(c.toHex()).toBe('#ff0000')
   })
 
   it('creates color with alpha', () => {
     const c = color(255, 0, 0, 0.5)
-    expect(c!.alpha()).toBe(0.5)
+    expect(c.alpha()).toBe(0.5)
   })
 
   it('parses color from string', () => {

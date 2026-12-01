@@ -165,6 +165,7 @@ export class PropsGetters {
       type: 'button',
       'aria-label': 'Pick color from screen',
       disabled: !this.picker.isEyeDropperSupported(),
+      // eslint-disable-next-line @typescript-eslint/no-misused-promises -- pickFromScreen() never rejects (failures resolve to null)
       onClick: () => this.picker.pickFromScreen()
     }
   }

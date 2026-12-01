@@ -95,7 +95,7 @@ describe('round-trip conversion', () => {
   it('should maintain data integrity', () => {
     const original = '#ff8000'
     const rgb = hexToRgb(original)
-    const back = rgbToHex(rgb as RgbColor)
+    const back = rgbToHex(rgb)
     expect(back).toBe(original)
   })
 

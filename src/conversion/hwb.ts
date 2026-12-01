@@ -32,7 +32,7 @@ export function rgbToHwb(rgb: RgbColor | RgbaColor): HwbColor & { a: number } {
     h: normalizeHue(roundTo1(h * 360)),
     w: roundTo1(clamp0100(w * 100)),
     b: roundTo1(clamp0100(b_ * 100)),
-    a: ('a' in rgb ? (rgb as RgbaColor).a : 1)
+    a: ('a' in rgb ? rgb.a : 1)
   }
 }
 

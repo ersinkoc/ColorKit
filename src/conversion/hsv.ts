@@ -63,7 +63,7 @@ export function hsvToRgb(hsv: HsvColor | HsvaColor): RgbaColor {
   const h = normalizeHue(hsv.h) / 360
   const s = clamp0100(hsv.s) / 100
   const v = clamp0100(hsv.v) / 100
-  const a = ('a' in hsv && (hsv as HsvaColor).a !== undefined ? (hsv as HsvaColor).a : 1)
+  const a = ('a' in hsv && hsv.a !== undefined ? hsv.a : 1)
 
   let r: number, g: number, b: number
 

@@ -6,6 +6,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "core": [
+        "./dist/core-entry.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -82,20 +89,23 @@
   },
   "homepage": "https://github.com/ersinkoc/ColorKit#readme",
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.0",
     "@types/culori": "^4.0.1",
     "@types/node": "^20.19.43",
     "@types/react": "^18.3.0",
     "@vitest/coverage-v8": "^4.1.12",
     "culori": "^4.0.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "publint": "^0.3.25",
     "react": "^18.3.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.7.2",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18"
   }
 }

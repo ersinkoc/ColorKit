@@ -42,7 +42,7 @@ describe('Color#mix default amount', () => {
 
 describe('generateScale', () => {
   it('interpolates evenly between start and end (was: start, end, end, end, ...)', () => {
-    const scale = generateScale('#ff0000', '#0000ff', 5).map(c => c!.toHex())
+    const scale = generateScale('#ff0000', '#0000ff', 5).map(c => c.toHex())
     expect(scale).toEqual(['#ff0000', '#bf0040', '#800080', '#4000bf', '#0000ff'])
   })
 })

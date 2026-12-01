@@ -201,7 +201,7 @@ export class ColorPicker {
   }
 
   emit<E extends PickerEvent>(event: E, ...args: unknown[]): void {
-    this._listeners.get(event)?.forEach(handler => handler(...args))
+    this._listeners.get(event)?.forEach(handler => (handler as (...a: unknown[]) => unknown)(...args))
   }
 
   // ============ CONFIG ============

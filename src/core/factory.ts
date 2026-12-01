@@ -12,6 +12,7 @@ import { cmykToRgb } from '../conversion/cmyk.js'
  */
 export function color(input: ColorInput): ColorClass {
   const c = parseColor(input)
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string, @typescript-eslint/restrict-template-expressions -- the message shows the input as given (objects as [object Object])
   if (!c) throw new Error(`Invalid color: ${input}`)
   return c
 }

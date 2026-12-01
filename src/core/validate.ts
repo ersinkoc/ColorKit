@@ -1,6 +1,6 @@
 import type { ColorFormat } from '../types.js'
 import { parseColor, detectFormat } from './parse.js'
-import { ColorClass } from './color.js'
+import { type ColorClass } from './color.js'
 
 /**
  * Check if input is a valid color

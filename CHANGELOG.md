@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `typesVersions` for TypeScript projects using `moduleResolution: "node"` (node10), which ignores `exports`: `@oxog/colorkit/core` now resolves to its type declarations there.
+
+### Changed
+
+- `engines.node` is `>=18` (was `>=18.0.0`, the same range).
+- Tooling: adopted oxog-standard (ESLint 10 with typescript-eslint type-checked rules, TypeScript 5.9, publint and Are The Types Wrong in `test:package`, managed CI and tag-triggered publish workflows). The built JavaScript and declarations are unchanged.
+
 ## [1.1.1] - 2026-12-01
 
 ### Fixed

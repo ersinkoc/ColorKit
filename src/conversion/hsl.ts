@@ -67,7 +67,7 @@ export function hslToRgb(hsl: HslColor | HslaColor): RgbaColor {
   const h = normalizeHue(hsl.h) / 360
   const s = clamp0100(hsl.s) / 100
   const l = clamp0100(hsl.l) / 100
-  const a = ('a' in hsl && (hsl as HslaColor).a !== undefined ? (hsl as HslaColor).a : 1)
+  const a = ('a' in hsl && hsl.a !== undefined ? hsl.a : 1)
 
   let r: number, g: number, b: number
 

@@ -1,7 +1,7 @@
 import type { ColorInput } from '../types.js'
 import { toColor } from '../core/parse.js'
 import { mix } from './mix.js'
-import { ColorClass } from '../core/color.js'
+import { type ColorClass } from '../core/color.js'
 
 /**
  * Mix a color with white (tint)
