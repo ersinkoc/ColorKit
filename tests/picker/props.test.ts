@@ -38,6 +38,17 @@ describe('PropsGetters', () => {
       const props = propsGetters.getPickerProps()
       expect(typeof props.ref).toBe('function')
     })
+
+    it('ref mounts the picker on an element and ignores null', () => {
+      const props = propsGetters.getPickerProps()
+      props.ref(null)
+      expect(picker.isMounted()).toBe(false)
+
+      const el = { dataset: {} as Record<string, string> } as unknown as HTMLElement
+      props.ref(el)
+      expect(picker.isMounted()).toBe(true)
+      expect(el.dataset.colorkit).toBe('picker')
+    })
   })
 
   describe('getSaturationAreaProps', () => {
@@ -215,6 +226,13 @@ describe('PropsGetters', () => {
       const event = { key: 'Enter' } as KeyboardEvent
       props.onKeyDown(event)
       expect(picker.getState().color.toHex()).toBe('#0000ff')
+    })
+
+    it('input keydown ignores keys other than Enter', () => {
+      picker.setInputValue('#0000ff')
+      const props = propsGetters.getInputProps()
+      props.onKeyDown({ key: 'a' } as KeyboardEvent)
+      expect(picker.getState().color.toHex()).toBe('#ff0000')
     })
 
     it('format select change works', () => {
@@ -447,5 +465,93 @@ describe('PropsGetters', () => {
       props.onKeyDown(event)
       expect(picker.getState().alpha).toBe(1)
     })
+  })
+
+  describe('drag sequences', () => {
+    type Listener = (e: unknown) => void
+
+    /** The document listener registered last for `type` by the press handler. */
+    const listener = (type: string): Listener => {
+      const calls = mockDocument.addEventListener.mock.calls.filter(([t]) => t === type)
+      return calls[calls.length - 1]![1] as Listener
+    }
+
+    const element = {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 })
+    }
+
+    const sliders = [
+      {
+        name: 'saturation',
+        props: () => propsGetters.getSaturationAreaProps(),
+        read: () => [picker.getState().saturation, picker.getState().brightness],
+        // x = 150/200, y = 25/100
+        expected: [75, 75]
+      },
+      {
+        name: 'hue',
+        props: () => propsGetters.getHueSliderProps(),
+        read: () => [picker.getState().hue],
+        expected: [270]
+      },
+      {
+        name: 'alpha',
+        props: () => propsGetters.getAlphaSliderProps(),
+        read: () => [picker.getState().alpha],
+        expected: [0.75]
+      }
+    ]
+
+    for (const slider of sliders) {
+      it(`${slider.name}: mouse drag follows the pointer until mouseup`, () => {
+        slider.props().onMouseDown({
+          preventDefault: vi.fn(),
+          currentTarget: element,
+          clientX: 20,
+          clientY: 80
+        } as unknown as MouseEvent)
+
+        const move = listener('mousemove')
+        const up = listener('mouseup')
+        move({ clientX: 150, clientY: 25 })
+        expect(slider.read().map((v) => Math.round(v * 100) / 100)).toEqual(slider.expected)
+
+        up({})
+        expect(mockDocument.removeEventListener).toHaveBeenCalledWith('mousemove', move)
+        expect(mockDocument.removeEventListener).toHaveBeenCalledWith('mouseup', up)
+      })
+
+      it(`${slider.name}: touch drag follows the first touch until touchend`, () => {
+        slider.props().onTouchStart({
+          preventDefault: vi.fn(),
+          currentTarget: element,
+          touches: [{ clientX: 20, clientY: 80 }]
+        } as unknown as TouchEvent)
+
+        const move = listener('touchmove')
+        const end = listener('touchend')
+        move({ touches: [{ clientX: 150, clientY: 25 }] })
+        expect(slider.read().map((v) => Math.round(v * 100) / 100)).toEqual(slider.expected)
+
+        // A touchmove without touches leaves the value alone.
+        move({ touches: [] })
+        expect(slider.read().map((v) => Math.round(v * 100) / 100)).toEqual(slider.expected)
+
+        end({})
+        expect(mockDocument.removeEventListener).toHaveBeenCalledWith('touchmove', move)
+        expect(mockDocument.removeEventListener).toHaveBeenCalledWith('touchend', end)
+      })
+
+      it(`${slider.name}: touchstart without touches does nothing`, () => {
+        const before = slider.read()
+        slider.props().onTouchStart({
+          preventDefault: vi.fn(),
+          currentTarget: element,
+          touches: []
+        } as unknown as TouchEvent)
+        expect(slider.read()).toEqual(before)
+        expect(mockDocument.addEventListener).not.toHaveBeenCalled()
+      })
+    }
   })
 })

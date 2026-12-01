@@ -29,6 +29,25 @@ describe('randomColor', () => {
     expect(color1.toHex()).not.toBe(color2.toHex())
   })
 
+  it('should honour hue and saturation ranges', () => {
+    for (let i = 0; i < 20; i++) {
+      const hsl = randomColor({ hue: [120, 120], saturation: [100, 100] }).toHsl()
+      // Rounding through 8-bit RGB blurs hue and saturation near black and white.
+      if (hsl.l > 5 && hsl.l < 95) {
+        expect(hsl.h).toBeGreaterThanOrEqual(119)
+        expect(hsl.h).toBeLessThanOrEqual(121)
+        expect(hsl.s).toBeGreaterThanOrEqual(98)
+      }
+    }
+  })
+
+  it('should honour the light and dark luminance options', () => {
+    for (let i = 0; i < 20; i++) {
+      expect(randomColor({ luminance: 'light' }).toHsl().l).toBeGreaterThanOrEqual(59)
+      expect(randomColor({ luminance: 'dark' }).toHsl().l).toBeLessThanOrEqual(41)
+    }
+  })
+
   it('should respect alpha option', () => {
     const color = randomColor({ alpha: 0 })
     expect(color.alpha()).toBe(0)

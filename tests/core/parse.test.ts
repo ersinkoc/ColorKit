@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { parseColor, detectFormat } from '../../src/core/parse.js'
+import { parseColor, detectFormat, toColor } from '../../src/core/parse.js'
+import type { ColorInput } from '../../src/types.js'
 import { ColorClass } from '../../src/core/color.js'
 
 describe('parseColor', () => {
@@ -233,5 +234,24 @@ describe('detectFormat', () => {
   it('should return null for unknown formats', () => {
     expect(detectFormat('notacolor')).toBeNull()
     expect(detectFormat('')).toBeNull()
+  })
+})
+
+describe('toColor error messages', () => {
+  it('truncates long strings to 64 characters', () => {
+    const long = 'x'.repeat(100)
+    expect(() => toColor(long)).toThrow(`Invalid color: ${'x'.repeat(64)}...`)
+  })
+
+  it('describes non-string input as JSON', () => {
+    expect(() => toColor({ r: 'a' } as unknown as ColorInput)).toThrow('Invalid color: {"r":"a"}')
+  })
+
+  it('falls back to String() when JSON cannot describe the input', () => {
+    expect(() => toColor(undefined as unknown as ColorInput)).toThrow('Invalid color: undefined')
+
+    const circular: Record<string, unknown> = {}
+    circular.self = circular
+    expect(() => toColor(circular as unknown as ColorInput)).toThrow('Invalid color: [object Object]')
   })
 })

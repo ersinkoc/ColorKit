@@ -164,7 +164,9 @@ describe('WCAG luminance and contrast match culori', () => {
       expect(getLuminance(rgb(r, g, b))).toBeCloseTo(wcagLuminance(ref), 12)
       expect(getContrast(rgb(r, g, b), '#ffffff')).toBeCloseTo(wcagContrast(ref, 'white'), 10)
     }
-  })
+    // ~140k samples take several seconds under coverage; vitest 4 enforces the
+    // timeout on synchronous tests too.
+  }, 30_000)
 
   it('reference values', () => {
     expect(getContrast('#000', '#fff')).toBe(21)
