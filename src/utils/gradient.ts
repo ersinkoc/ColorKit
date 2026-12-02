@@ -15,7 +15,8 @@ export function createGradient(
   const stopsStr = sortedStops
     .map(stop => {
       const c = parseColor(stop.color)
-      return c ? `${c.toHex()} ${stop.position}%` : ''
+      // Keep alpha: 'transparent' / rgba() stops must not turn opaque
+      return c ? `${c.alpha() < 1 ? c.toHex8() : c.toHex()} ${stop.position}%` : ''
     })
     .filter(Boolean)
     .join(', ')

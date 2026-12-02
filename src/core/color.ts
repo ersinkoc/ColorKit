@@ -124,7 +124,9 @@ export class ColorClass implements Color {
 
   toHsvString(): string {
     const hsv = this.toHsv()
-    return `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`
+    return this._a === 1
+      ? `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`
+      : `hsva(${hsv.h}, ${hsv.s}%, ${hsv.v}%, ${hsv.a})`
   }
 
   toHwb(): HwbColor {
@@ -134,7 +136,9 @@ export class ColorClass implements Color {
 
   toHwbString(): string {
     const hwb = this.toHwb()
-    return `hwb(${hwb.h} ${hwb.w}% ${hwb.b}%)`
+    return this._a === 1
+      ? `hwb(${hwb.h} ${hwb.w}% ${hwb.b}%)`
+      : `hwb(${hwb.h} ${hwb.w}% ${hwb.b}% / ${hwb.a})`
   }
 
   toCmyk(): CmykColor {
@@ -161,7 +165,10 @@ export class ColorClass implements Color {
       case 'hsl': return this.toHslString()
       case 'hsla': return this.toHslaString()
       case 'hsv': return this.toHsvString()
-      case 'hsva': return this.toHsvString().replace('hsv', 'hsva')
+      case 'hsva': {
+        const hsv = this.toHsv()
+        return `hsva(${hsv.h}, ${hsv.s}%, ${hsv.v}%, ${hsv.a})`
+      }
       case 'hwb': return this.toHwbString()
       case 'cmyk': return this.toCmykString()
       case 'name': return this.toName() || this.toHex()

@@ -10,9 +10,9 @@ export function brighten(color: ColorInput, amount: number = 10): ColorClass {
   const c = toColor(color)
   const factor = amount / 100
   return new ColorClass(
-    clamp0255(c.red() + (255 - c.red()) * factor),
-    clamp0255(c.green() + (255 - c.green()) * factor),
-    clamp0255(c.blue() + (255 - c.blue()) * factor),
+    clamp0255(Math.round(c.red() + (255 - c.red()) * factor)),
+    clamp0255(Math.round(c.green() + (255 - c.green()) * factor)),
+    clamp0255(Math.round(c.blue() + (255 - c.blue()) * factor)),
     c.alpha()
   )
 }

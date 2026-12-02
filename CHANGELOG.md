@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `Color#toString('hsva')`, `toHsvString()` and `toHwbString()` dropped the alpha channel, so a translucent color came back opaque when parsed again. They now include it like `toHslString()` does: `hsva(0, 100%, 100%, 0.5)` and `hwb(0 0% 0% / 0.5)` (opaque colors keep `hsv(...)` / `hwb(...)`).
+- `createGradient()` wrote every stop as 6-digit HEX, so `transparent` became opaque black and `rgba()` stops lost their alpha. Translucent stops are now written as HEX8 (`#00000000`, `#ff000080`); opaque stops are unchanged.
+- `grayscale()` and `brighten()` returned fractional channels (`grayscale('#ff0100').toRgbString()` was `'rgb(85.33333333333333, ...)'` and `c.equals(c.toHex())` was `false`). Channels are now rounded to whole numbers like every other manipulation.
+
 ## [1.2.0] - 2026-12-02
 
 ### Added

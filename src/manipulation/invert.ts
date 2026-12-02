@@ -8,7 +8,7 @@ import { spin } from './spin.js'
  */
 export function grayscale(color: ColorInput): ColorClass {
   const c = toColor(color)
-  const avg = (c.red() + c.green() + c.blue()) / 3
+  const avg = Math.round((c.red() + c.green() + c.blue()) / 3)
   return new ColorClass(avg, avg, avg, c.alpha())
 }
 
