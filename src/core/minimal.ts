@@ -13,6 +13,10 @@ export class MinimalColor {
   private _a: number  // 0-1
 
   constructor(r: number, g: number, b: number, a: number = 1) {
+    // Same contract as the full Color class: NaN would print as '#NaN0000'
+    if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) || Number.isNaN(a)) {
+      throw new TypeError(`Invalid color channels: (${r}, ${g}, ${b}, ${a})`)
+    }
     this._r = clamp(r, 0, 255)
     this._g = clamp(g, 0, 255)
     this._b = clamp(b, 0, 255)

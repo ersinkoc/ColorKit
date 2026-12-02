@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `@oxog/colorkit/core`: `rgb()` / `new Color()` accepted `NaN` channels and printed `'#NaN0000'`. They now throw a `TypeError` like the main entry.
+- `parseGradient()` only understood `deg` angles and single-side directions: `linear-gradient(0.25turn, ...)` returned the angle as a color stop named `'0.25turn'`, and `to top right` returned `null`. Angles in `deg`, `grad`, `rad` and `turn` (and a unitless `0`) are now read as degrees, and corner directions (`to top right` = 45, `to bottom right` = 135, `to bottom left` = 225, `to top left` = 315, sides in either order) are supported. Corners use the angle of a square box; CSS adapts them to the element's aspect ratio.
+
+### Changed
+
+- `LLMS.md` described `brighten()` as raising HSV brightness and `grayscale()` as removing saturation. It now describes what they do: `brighten()` moves each RGB channel toward 255 by the given percentage, and `grayscale()` uses the average of R, G and B.
+
 ## [1.2.1] - 2026-12-02
 
 ### Fixed

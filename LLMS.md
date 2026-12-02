@@ -294,9 +294,9 @@ All methods return new Color instances (immutable):
 | `darken(amount?)` | 10 | Decrease lightness by amount (0-100) |
 | `saturate(amount?)` | 10 | Increase saturation by amount (0-100) |
 | `desaturate(amount?)` | 10 | Decrease saturation by amount (0-100) |
-| `brighten(amount?)` | 10 | Increase HSV brightness by amount (0-100) |
+| `brighten(amount?)` | 10 | Move each RGB channel toward 255 by amount % (0-100): `c + (255 - c) * amount / 100` |
 | `spin(degrees)` | - | Rotate hue by degrees (-360 to 360) |
-| `grayscale()` | - | Remove all saturation |
+| `grayscale()` | - | Gray with the average of the R, G and B channels |
 | `invert()` | - | Invert RGB values |
 | `complement()` | - | Get complementary color (180deg hue rotation) |
 
@@ -309,7 +309,7 @@ c.lighten(20);      // Lighter blue
 c.darken(20);       // Darker blue
 c.saturate(20);     // More vivid blue
 c.desaturate(20);   // More muted blue
-c.brighten(20);     // Brighter blue (HSV)
+c.brighten(20);     // Each RGB channel 20% closer to 255
 c.spin(180);        // Opposite hue (orange)
 c.grayscale();      // Gray version
 c.invert();         // Inverted color
@@ -888,6 +888,10 @@ createGradient([
 // Parse CSS gradient
 parseGradient('linear-gradient(90deg, #ff0000 0%, #0000ff 100%)');
 // Returns: { type: 'linear', angle: 90, stops: [...] }
+
+// Angles in deg, grad, rad or turn; `to <side>` and `to <side> <side>` (corners use the square-box angle)
+parseGradient('linear-gradient(0.25turn, red, blue)').angle;      // 90
+parseGradient('linear-gradient(to top right, red, blue)').angle;  // 45
 
 // Stops without a position are placed like CSS does (first 0%, last 100%, others spread evenly)
 parseGradient('linear-gradient(red, lime, blue)').stops.map(s => s.position);  // [0, 50, 100]

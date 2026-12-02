@@ -48,15 +48,14 @@ export function parseGradient(css: string): Gradient | null {
   if (name === 'linear-gradient') {
     let angle = 180 // CSS default: "to bottom"
     const first = args[0]!
-    const deg = /^(-?\d+(?:\.\d+)?)deg$/i.exec(first)
-    if (deg) {
-      angle = parseFloat(deg[1]!)
+    const parsedAngle = parseAngle(first)
+    if (parsedAngle !== null) {
+      angle = parsedAngle
       args.shift()
     } else if (/^to\s/i.test(first)) {
-      const side = first.slice(2).trim().toLowerCase()
-      const sides: Record<string, number> = { top: 0, right: 90, bottom: 180, left: 270 }
-      if (!Object.prototype.hasOwnProperty.call(sides, side)) return null
-      angle = sides[side]!
+      const direction = parseDirection(first.slice(2))
+      if (direction === null) return null
+      angle = direction
       args.shift()
     }
     return { type: 'linear', angle, stops: parseStops(args) }
@@ -65,6 +64,33 @@ export function parseGradient(css: string): Gradient | null {
   // radial: drop a leading shape/size/position argument (e.g. "circle")
   if (args[0] && !parseColor(splitStop(args[0]).color)) args.shift()
   return { type: 'radial', angle: 0, stops: parseStops(args) }
+}
+
+const ANGLE_UNITS: Record<string, number> = { deg: 1, grad: 0.9, rad: 180 / Math.PI, turn: 360 }
+
+/** `<number><deg|grad|rad|turn>` (or a unitless `0`) in degrees, else null. */
+function parseAngle(token: string): number | null {
+  const match = /^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(deg|grad|rad|turn)?$/i.exec(token)
+  if (!match) return null
+  const value = parseFloat(match[1]!)
+  if (!match[2]) return value === 0 ? 0 : null
+  return value * ANGLE_UNITS[match[2].toLowerCase()]!
+}
+
+/**
+ * `to <side>` / `to <side> <side>` as an angle. Corners use the square-box angle
+ * (`to top right` = 45deg); CSS adjusts corners to the box's aspect ratio.
+ */
+function parseDirection(direction: string): number | null {
+  const words = direction.trim().toLowerCase().split(/\s+/)
+  const vertical = words.find(word => word === 'top' || word === 'bottom')
+  const horizontal = words.find(word => word === 'left' || word === 'right')
+  const known = (vertical ? 1 : 0) + (horizontal ? 1 : 0)
+  if (known === 0 || known !== words.length) return null
+  if (!horizontal) return vertical === 'top' ? 0 : 180
+  if (!vertical) return horizontal === 'right' ? 90 : 270
+  if (vertical === 'top') return horizontal === 'right' ? 45 : 315
+  return horizontal === 'right' ? 135 : 225
 }
 
 /** Split on commas that are not inside parentheses. */
