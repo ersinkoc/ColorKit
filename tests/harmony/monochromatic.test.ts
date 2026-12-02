@@ -24,7 +24,7 @@ describe('getMonochromatic', () => {
 
   it('generates different lightness variations', () => {
     const colors = getMonochromatic('#ff0000', 4)
-    const hexValues = colors.map(c => c.toHex())
+    const hexValues = colors.map((c) => c.toHex())
     // Should have some variety
     const uniqueValues = new Set(hexValues)
     expect(uniqueValues.size).toBeGreaterThan(1)

@@ -12,15 +12,16 @@ export function hexToRgb(hex: string): RgbaColor {
   let h = hex.replace(/^#/, '').trim()
 
   // Validate: must be 3, 4, 6, or 8 hex characters
-  if (!/^[0-9a-fA-F]{3,8}$/.test(h) ||
-![3, 4, 6, 8].includes(h.length)
-) {
+  if (!/^[0-9a-fA-F]{3,8}$/.test(h) || ![3, 4, 6, 8].includes(h.length)) {
     throw new Error(`Invalid HEX color: ${hex}`)
   }
 
   // Expand shorthand (3 or 4 digits)
   if (h.length === 3 || h.length === 4) {
-    h = h.split('').map(c => c + c).join('')
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('')
   }
 
   // Parse based on length
@@ -30,7 +31,7 @@ export function hexToRgb(hex: string): RgbaColor {
   const b = (bigint >> (h.length === 8 ? 8 : 0)) & 255
   // Three decimals keep every alpha byte lossless through a HEX8 round trip
   // (two decimals collapsed 155 of the 256 byte values).
-  const a = h.length === 8 ? Math.round((bigint & 255) / 255 * 1000) / 1000 : 1
+  const a = h.length === 8 ? Math.round(((bigint & 255) / 255) * 1000) / 1000 : 1
 
   return { r, g, b, a }
 }

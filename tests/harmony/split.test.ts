@@ -16,7 +16,7 @@ describe('getSplitComplementary', () => {
     const colors = getSplitComplementary('#ff0000')
     expect(colors).toHaveLength(3)
     // All colors should be valid hex
-    colors.forEach(c => {
+    colors.forEach((c) => {
       expect(c.toHex()).toMatch(/^#[0-9a-f]{6}$/i)
     })
   })
@@ -28,7 +28,7 @@ describe('getSplitComplementary', () => {
 
   it('preserves alpha', () => {
     const colors = getSplitComplementary('rgba(255, 0, 0, 0.5)')
-    colors.forEach(c => {
+    colors.forEach((c) => {
       expect(c.alpha()).toBe(0.5)
     })
   })

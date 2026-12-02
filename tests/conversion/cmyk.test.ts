@@ -99,7 +99,7 @@ describe('round-trip RGB <-> CMYK', () => {
       { r: 0, g: 0, b: 255 },
     ]
 
-    colors.forEach(color => {
+    colors.forEach((color) => {
       const cmyk = rgbToCmyk(color)
       const back = cmykToRgb(cmyk)
       expect(back).toEqual({ ...color, a: 1 })

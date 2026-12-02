@@ -26,7 +26,7 @@ export function rgbToCmyk(rgb: RgbColor): CmykColor & { a: number } {
     m: roundTo1(clamp0100(m * 100)),
     y: roundTo1(clamp0100(y * 100)),
     k: roundTo1(clamp0100(k * 100)),
-    a: 1
+    a: 1,
   }
 }
 
@@ -48,6 +48,6 @@ export function cmykToRgb(cmyk: CmykColor): RgbaColor {
     r: Math.round(r),
     g: Math.round(g),
     b: Math.round(b),
-    a: 1
+    a: 1,
   }
 }

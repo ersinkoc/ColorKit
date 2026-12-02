@@ -15,7 +15,7 @@ export function getTetradic(color: ColorInput): ColorClass[] {
     c,
     createColor((hsv.h + 90) % 360, hsv.s, hsv.v, c.alpha()),
     createColor((hsv.h + 180) % 360, hsv.s, hsv.v, c.alpha()),
-    createColor((hsv.h + 270) % 360, hsv.s, hsv.v, c.alpha())
+    createColor((hsv.h + 270) % 360, hsv.s, hsv.v, c.alpha()),
   ]
 
   function createColor(h: number, s: number, v: number, a: number): ColorClass {

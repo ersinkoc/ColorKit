@@ -6,11 +6,7 @@ import { mix } from '../mixing/mix.js'
 /**
  * Generate a scale of colors between two colors
  */
-export function generateScale(
-  start: ColorInput,
-  end: ColorInput,
-  count: number
-): ColorClass[] {
+export function generateScale(start: ColorInput, end: ColorInput, count: number): ColorClass[] {
   const c1 = toColor(start)
   const c2 = toColor(end)
 

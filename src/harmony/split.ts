@@ -14,7 +14,7 @@ export function getSplitComplementary(color: ColorInput): ColorClass[] {
   return [
     c,
     createColor((hsv.h + 150) % 360, hsv.s, hsv.v, c.alpha()),
-    createColor((hsv.h + 210) % 360, hsv.s, hsv.v, c.alpha())
+    createColor((hsv.h + 210) % 360, hsv.s, hsv.v, c.alpha()),
   ]
 
   function createColor(h: number, s: number, v: number, a: number): ColorClass {

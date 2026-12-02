@@ -44,7 +44,7 @@ describe('generateTints', () => {
     const color = new ColorClass(100, 0, 0, 0.5)
     const tints = generateTints(color)
 
-    tints.forEach(tint => {
+    tints.forEach((tint) => {
       expect(tint.alpha()).toBe(0.5)
     })
   })
@@ -53,7 +53,7 @@ describe('generateTints', () => {
     const color = new ColorClass(100, 0, 0)
     const tints = generateTints(color)
 
-    tints.forEach(tint => {
+    tints.forEach((tint) => {
       expect(tint).toBeInstanceOf(ColorClass)
     })
   })

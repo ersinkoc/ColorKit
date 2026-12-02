@@ -55,10 +55,12 @@
     "test:package": "node scripts/check-package.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "eslint src tests --max-warnings=0",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
     "prepublishOnly": "npm run check && npm run build && npm run test:package",
     "website:dev": "cd website && npm run dev",
-    "website:build": "npm run build && cd website && npm run build"
+    "website:build": "npm run build && cd website && npm run build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [
     "color",
@@ -98,6 +100,7 @@
     "culori": "^4.0.2",
     "eslint": "^10.0.0",
     "globals": "^17.0.0",
+    "prettier": "^3.10.1",
     "publint": "^0.3.25",
     "react": "^18.3.0",
     "tsup": "^8.5.0",

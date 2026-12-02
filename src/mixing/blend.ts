@@ -7,8 +7,8 @@ import { clamp0255 } from '../utils/clamp.js'
  * Blend two colors using a blend mode
  */
 export function blend(color1: ColorInput, color2: ColorInput, mode: BlendMode): ColorClass {
-  const c1 = toColor(color1)  // top
-  const c2 = toColor(color2)  // bottom
+  const c1 = toColor(color1) // top
+  const c2 = toColor(color2) // bottom
 
   // Handle normal mode (alpha compositing)
   if (mode === 'normal') {

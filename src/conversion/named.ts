@@ -182,7 +182,7 @@ export function getNamedColor(name: string): RgbaColor | null {
     r: (value >> 16) & 255,
     g: (value >> 8) & 255,
     b: value & 255,
-    a: 1
+    a: 1,
   }
 }
 
@@ -230,11 +230,7 @@ export function findClosestNamedColor(rgb: RgbColor | RgbaColor | null): string 
     const b2 = hex & 255
 
     // Euclidean distance
-    const distance = Math.sqrt(
-      Math.pow(r1 - r2, 2) +
-      Math.pow(g1 - g2, 2) +
-      Math.pow(b1 - b2, 2)
-    )
+    const distance = Math.sqrt(Math.pow(r1 - r2, 2) + Math.pow(g1 - g2, 2) + Math.pow(b1 - b2, 2))
 
     if (distance < minDistance) {
       minDistance = distance
@@ -248,4 +244,6 @@ export function findClosestNamedColor(rgb: RgbColor | RgbaColor | null): string 
 /**
  * Export named colors as array of color names
  */
-export const namedColors: string[] = Object.keys(NAMED_COLORS).filter(name => name !== 'transparent')
+export const namedColors: string[] = Object.keys(NAMED_COLORS).filter(
+  (name) => name !== 'transparent'
+)

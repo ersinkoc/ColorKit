@@ -16,7 +16,7 @@ export function getTriadic(color: ColorInput): ColorClass[] {
   return [
     createColor(hsl.h, hsl.s, hsl.l, a),
     createColor((hsl.h + 120) % 360, hsl.s, hsl.l, a),
-    createColor((hsl.h + 240) % 360, hsl.s, hsl.l, a)
+    createColor((hsl.h + 240) % 360, hsl.s, hsl.l, a),
   ]
 
   function createColor(h: number, s: number, l: number, a: number): ColorClass {

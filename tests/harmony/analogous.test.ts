@@ -26,7 +26,7 @@ describe('getAnalogous', () => {
 
   it('preserves alpha', () => {
     const colors = getAnalogous('rgba(255, 0, 0, 0.5)')
-    colors.forEach(c => {
+    colors.forEach((c) => {
       expect(c.alpha()).toBe(0.5)
     })
   })
@@ -35,7 +35,7 @@ describe('getAnalogous', () => {
     const colors = getAnalogous('#ff0000', { angle: 30 })
     expect(colors.length).toBe(3)
     // All colors should be valid
-    colors.forEach(c => {
+    colors.forEach((c) => {
       expect(c.toHex()).toMatch(/^#[0-9a-f]{6}$/i)
     })
   })

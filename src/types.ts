@@ -4,7 +4,7 @@
  * Any valid color input format
  */
 export type ColorInput =
-  | string                    // '#ff5733', 'rgb(255,87,51)', 'hsl(14,100%,60%)', 'red'
+  | string // '#ff5733', 'rgb(255,87,51)', 'hsl(14,100%,60%)', 'red'
   | RgbColor
   | RgbaColor
   | HslColor
@@ -21,57 +21,57 @@ export type ColorInput =
  * RGB color (0-255 range)
  */
 export interface RgbColor {
-  r: number  // 0-255
-  g: number  // 0-255
-  b: number  // 0-255
+  r: number // 0-255
+  g: number // 0-255
+  b: number // 0-255
 }
 
 /**
  * RGBA color with alpha channel
  */
 export interface RgbaColor extends RgbColor {
-  a: number  // 0-1
+  a: number // 0-1
 }
 
 /**
  * HSL color
  */
 export interface HslColor {
-  h: number  // 0-360
-  s: number  // 0-100
-  l: number  // 0-100
+  h: number // 0-360
+  s: number // 0-100
+  l: number // 0-100
 }
 
 /**
  * HSLA color with alpha channel
  */
 export interface HslaColor extends HslColor {
-  a: number  // 0-1
+  a: number // 0-1
 }
 
 /**
  * HSV color
  */
 export interface HsvColor {
-  h: number  // 0-360
-  s: number  // 0-100
-  v: number  // 0-100
+  h: number // 0-360
+  s: number // 0-100
+  v: number // 0-100
 }
 
 /**
  * HSVA color with alpha channel
  */
 export interface HsvaColor extends HsvColor {
-  a: number  // 0-1
+  a: number // 0-1
 }
 
 /**
  * HWB color
  */
 export interface HwbColor {
-  h: number  // 0-360
-  w: number  // 0-100 (whiteness)
-  b: number  // 0-100 (blackness)
+  h: number // 0-360
+  w: number // 0-100 (whiteness)
+  b: number // 0-100 (blackness)
   a?: number // 0-1
 }
 
@@ -79,27 +79,17 @@ export interface HwbColor {
  * CMYK color
  */
 export interface CmykColor {
-  c: number  // 0-100
-  m: number  // 0-100
-  y: number  // 0-100
-  k: number  // 0-100
+  c: number // 0-100
+  m: number // 0-100
+  y: number // 0-100
+  k: number // 0-100
 }
 
 /**
  * Supported color formats
  */
 export type ColorFormat =
-  | 'hex'
-  | 'hex8'
-  | 'rgb'
-  | 'rgba'
-  | 'hsl'
-  | 'hsla'
-  | 'hsv'
-  | 'hsva'
-  | 'hwb'
-  | 'cmyk'
-  | 'name'
+  'hex' | 'hex8' | 'rgb' | 'rgba' | 'hsl' | 'hsla' | 'hsv' | 'hsva' | 'hwb' | 'cmyk' | 'name'
 
 // ============ WCAG TYPES ============
 
@@ -161,10 +151,10 @@ export interface ColorPickerConfig {
  */
 export interface ColorPickerState {
   color: Color
-  hue: number           // 0-360
-  saturation: number    // 0-100 (HSV)
-  brightness: number    // 0-100 (HSV)
-  alpha: number         // 0-1
+  hue: number // 0-360
+  saturation: number // 0-100 (HSV)
+  brightness: number // 0-100 (HSV)
+  alpha: number // 0-1
   inputValue: string
   inputFormat: ColorFormat
   isDragging: boolean
@@ -175,30 +165,29 @@ export interface ColorPickerState {
  * Position in color picker (normalized 0-1)
  */
 export interface Position {
-  x: number  // 0-1
-  y: number  // 0-1
+  x: number // 0-1
+  y: number // 0-1
 }
 
 /**
  * Color picker events
  */
-export type PickerEvent =
-  | 'change'
-  | 'changeComplete'
-  | 'dragStart'
-  | 'dragEnd'
-  | 'formatChange'
+export type PickerEvent = 'change' | 'changeComplete' | 'dragStart' | 'dragEnd' | 'formatChange'
 
 /**
  * Picker event handler type
  */
-export type PickerEventHandler<E extends PickerEvent> =
-  E extends 'change' ? (color: Color) => void :
-  E extends 'changeComplete' ? (color: Color) => void :
-  E extends 'dragStart' ? (area: 'saturation' | 'hue' | 'alpha') => void :
-  E extends 'dragEnd' ? (area: 'saturation' | 'hue' | 'alpha') => void :
-  E extends 'formatChange' ? (format: ColorFormat) => void :
-  never
+export type PickerEventHandler<E extends PickerEvent> = E extends 'change'
+  ? (color: Color) => void
+  : E extends 'changeComplete'
+    ? (color: Color) => void
+    : E extends 'dragStart'
+      ? (area: 'saturation' | 'hue' | 'alpha') => void
+      : E extends 'dragEnd'
+        ? (area: 'saturation' | 'hue' | 'alpha') => void
+        : E extends 'formatChange'
+          ? (format: ColorFormat) => void
+          : never
 
 // ============ PROPS GETTERS TYPES ============
 
@@ -445,7 +434,7 @@ export interface RandomColorOptions {
  */
 export interface GradientStop {
   color: ColorInput
-  position: number  // 0-100
+  position: number // 0-100
 }
 
 /**

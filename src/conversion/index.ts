@@ -19,5 +19,5 @@ export {
   getNamedColor,
   rgbToName,
   findClosestNamedColor,
-  namedColors
+  namedColors,
 } from './named.js'

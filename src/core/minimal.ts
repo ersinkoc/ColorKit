@@ -7,10 +7,10 @@
  * Minimal Color class for core functionality
  */
 export class MinimalColor {
-  private _r: number  // 0-255
-  private _g: number  // 0-255
-  private _b: number  // 0-255
-  private _a: number  // 0-1
+  private _r: number // 0-255
+  private _g: number // 0-255
+  private _b: number // 0-255
+  private _a: number // 0-1
 
   constructor(r: number, g: number, b: number, a: number = 1) {
     // Same contract as the full Color class: NaN would print as '#NaN0000'
@@ -24,13 +24,21 @@ export class MinimalColor {
   }
 
   /** Get red channel (0-255) */
-  get red(): number { return this._r }
+  get red(): number {
+    return this._r
+  }
   /** Get green channel (0-255) */
-  get green(): number { return this._g }
+  get green(): number {
+    return this._g
+  }
   /** Get blue channel (0-255) */
-  get blue(): number { return this._b }
+  get blue(): number {
+    return this._b
+  }
   /** Get alpha channel (0-1) */
-  get alpha(): number { return this._a }
+  get alpha(): number {
+    return this._a
+  }
 
   /** Get RGB object */
   toRgb(): { r: number; g: number; b: number; a: number } {
@@ -48,7 +56,9 @@ export class MinimalColor {
   /** Convert to HEX8 string (with alpha) */
   toHex8(): string {
     const hex = this.toHex()
-    const a = round(this._a * 255).toString(16).padStart(2, '0')
+    const a = round(this._a * 255)
+      .toString(16)
+      .padStart(2, '0')
     return `${hex}${a}`
   }
 

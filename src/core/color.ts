@@ -8,7 +8,7 @@ import type {
   HwbColor,
   CmykColor,
   WcagLevel,
-  TextSize
+  TextSize,
 } from '../types.js'
 import { clamp0255, clamp01, clamp0100 } from '../utils/clamp.js'
 import { rgbToHex } from '../conversion/hex.js'
@@ -32,10 +32,10 @@ import { tint, shade, tone } from '../mixing/tint.js'
  * Core Color class - immutable color storage and manipulation
  */
 export class ColorClass implements Color {
-  private _r: number  // 0-255
-  private _g: number  // 0-255
-  private _b: number  // 0-255
-  private _a: number  // 0-1
+  private _r: number // 0-255
+  private _g: number // 0-255
+  private _b: number // 0-255
+  private _a: number // 0-1
 
   constructor(r: number, g: number, b: number, a: number = 1) {
     if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) || Number.isNaN(a)) {
@@ -60,7 +60,9 @@ export class ColorClass implements Color {
   toHex8(): string {
     // Always 8 digits (alpha included), as documented; `rgbToHex8()` keeps its
     // shorter output for opaque colors.
-    const alpha = Math.round(this._a * 255).toString(16).padStart(2, '0')
+    const alpha = Math.round(this._a * 255)
+      .toString(16)
+      .padStart(2, '0')
     return this.toHex() + alpha
   }
 
@@ -87,7 +89,7 @@ export class ColorClass implements Color {
       r: Math.round((this._r / 255) * 100),
       g: Math.round((this._g / 255) * 100),
       b: Math.round((this._b / 255) * 100),
-      a: this._a
+      a: this._a,
     }
   }
 
@@ -95,9 +97,7 @@ export class ColorClass implements Color {
     const r = Math.round((this._r / 255) * 100)
     const g = Math.round((this._g / 255) * 100)
     const b = Math.round((this._b / 255) * 100)
-    return this._a === 1
-      ? `rgb(${r}%, ${g}%, ${b}%)`
-      : `rgba(${r}%, ${g}%, ${b}%, ${this._a})`
+    return this._a === 1 ? `rgb(${r}%, ${g}%, ${b}%)` : `rgba(${r}%, ${g}%, ${b}%, ${this._a})`
   }
 
   toHsl(): HslaColor {
@@ -158,21 +158,32 @@ export class ColorClass implements Color {
     if (!format) return this.toHex()
 
     switch (format) {
-      case 'hex': return this.toHex()
-      case 'hex8': return this.toHex8()
-      case 'rgb': return this.toRgbString()
-      case 'rgba': return this.toRgbaString()
-      case 'hsl': return this.toHslString()
-      case 'hsla': return this.toHslaString()
-      case 'hsv': return this.toHsvString()
+      case 'hex':
+        return this.toHex()
+      case 'hex8':
+        return this.toHex8()
+      case 'rgb':
+        return this.toRgbString()
+      case 'rgba':
+        return this.toRgbaString()
+      case 'hsl':
+        return this.toHslString()
+      case 'hsla':
+        return this.toHslaString()
+      case 'hsv':
+        return this.toHsvString()
       case 'hsva': {
         const hsv = this.toHsv()
         return `hsva(${hsv.h}, ${hsv.s}%, ${hsv.v}%, ${hsv.a})`
       }
-      case 'hwb': return this.toHwbString()
-      case 'cmyk': return this.toCmykString()
-      case 'name': return this.toName() || this.toHex()
-      default: return this.toHex()
+      case 'hwb':
+        return this.toHwbString()
+      case 'cmyk':
+        return this.toCmykString()
+      case 'name':
+        return this.toName() || this.toHex()
+      default:
+        return this.toHex()
     }
   }
 
@@ -365,7 +376,7 @@ export class ColorClass implements Color {
   }
 
   isValid(): boolean {
-    return true  // Always valid if constructed
+    return true // Always valid if constructed
   }
 
   // ============ CONTRAST & ACCESSIBILITY ============
@@ -396,7 +407,12 @@ export class ColorClass implements Color {
 // Export factory function
 export function color(r: number, g: number, b: number, a?: number): Color
 export function color(input: ColorInput): Color | null
-export function color(input: number | ColorInput, g?: number, b?: number, a?: number): Color | null {
+export function color(
+  input: number | ColorInput,
+  g?: number,
+  b?: number,
+  a?: number
+): Color | null {
   if (typeof input === 'number') {
     return new ColorClass(input, g!, b!, a)
   }

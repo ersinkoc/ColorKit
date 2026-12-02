@@ -32,9 +32,7 @@ function getMinimumRatio(level: WcagLevel, size: TextSize): number {
 /**
  * Get a readable foreground color (black or white) for a background
  */
-export function getReadableColor(
-  background: ColorInput
-): ColorClass {
+export function getReadableColor(background: ColorInput): ColorClass {
   const bg = toColor(background)
   const black = new ColorClass(0, 0, 0)
   const white = new ColorClass(255, 255, 255)

@@ -81,7 +81,7 @@ describe('randomPalette', () => {
 
   it('should generate ColorClass instances', () => {
     const palette = randomPalette()
-    palette.forEach(color => {
+    palette.forEach((color) => {
       expect(color).toBeInstanceOf(ColorClass)
     })
   })
@@ -93,13 +93,13 @@ describe('randomPalette', () => {
 
   it('should generate different colors', () => {
     const palette = randomPalette(10)
-    const uniqueColors = new Set(palette.map(c => c.toHex()))
+    const uniqueColors = new Set(palette.map((c) => c.toHex()))
     expect(uniqueColors.size).toBeGreaterThan(1)
   })
 
   it('should generate valid HEX values', () => {
     const palette = randomPalette()
-    palette.forEach(color => {
+    palette.forEach((color) => {
       expect(color.toHex()).toMatch(/^#[0-9a-f]{6}$/i)
     })
   })

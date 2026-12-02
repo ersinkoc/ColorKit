@@ -42,7 +42,7 @@ describe('Color#mix default amount', () => {
 
 describe('generateScale', () => {
   it('interpolates evenly between start and end (was: start, end, end, end, ...)', () => {
-    const scale = generateScale('#ff0000', '#0000ff', 5).map(c => c.toHex())
+    const scale = generateScale('#ff0000', '#0000ff', 5).map((c) => c.toHex())
     expect(scale).toEqual(['#ff0000', '#bf0040', '#800080', '#4000bf', '#0000ff'])
   })
 })
@@ -229,7 +229,7 @@ describe('ColorPicker', () => {
 
   it('setFromPosition("saturation") emits a single change', () => {
     const calls: string[] = []
-    const picker = createColorPicker({ value: '#ff0000', onChange: c => calls.push(c.toHex()) })
+    const picker = createColorPicker({ value: '#ff0000', onChange: (c) => calls.push(c.toHex()) })
     picker.setFromPosition('saturation', { x: 0.5, y: 0.5 })
     expect(calls).toHaveLength(1)
   })
@@ -237,11 +237,20 @@ describe('ColorPicker', () => {
 
 describe('parseGradient', () => {
   it('round-trips createGradient radial output (was: "circle" parsed as a color stop)', () => {
-    const css = createGradient([{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }], { type: 'radial' })
+    const css = createGradient(
+      [
+        { color: '#ff0000', position: 0 },
+        { color: '#0000ff', position: 100 },
+      ],
+      { type: 'radial' }
+    )
     expect(parseGradient(css)).toEqual({
       type: 'radial',
       angle: 0,
-      stops: [{ color: '#ff0000', position: 0 }, { color: '#0000ff', position: 100 }],
+      stops: [
+        { color: '#ff0000', position: 0 },
+        { color: '#0000ff', position: 100 },
+      ],
     })
   })
 
@@ -266,8 +275,10 @@ describe('palette generation', () => {
   it('generatePalette orders keys from lightest to darkest without repeated white/black', () => {
     // 1.0.1 returned the base at 50, three #ffffff tints and three #000000 shades
     const palette = generatePalette('#3498db')
-    const keys = Object.keys(palette).map(Number).sort((a, b) => a - b)
-    const lightness = keys.map(k => color(palette[k]!)!.lightness())
+    const keys = Object.keys(palette)
+      .map(Number)
+      .sort((a, b) => a - b)
+    const lightness = keys.map((k) => color(palette[k]!)!.lightness())
     for (let i = 1; i < lightness.length; i++) {
       expect(lightness[i], `key ${keys[i]}`).toBeLessThan(lightness[i - 1]!)
     }
@@ -277,8 +288,8 @@ describe('palette generation', () => {
   })
 
   it('generateTints/generateShades spread lightness evenly and end at white/black', () => {
-    const tints = generateTints('#3498db', 5).map(c => c.lightness())
-    const shades = generateShades('#3498db', 5).map(c => c.lightness())
+    const tints = generateTints('#3498db', 5).map((c) => c.lightness())
+    const shades = generateShades('#3498db', 5).map((c) => c.lightness())
     expect(new Set(tints).size).toBe(5)
     expect(new Set(shades).size).toBe(5)
     expect(tints[4]).toBe(100)

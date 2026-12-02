@@ -32,7 +32,7 @@ export function rgbToHwb(rgb: RgbColor | RgbaColor): HwbColor & { a: number } {
     h: normalizeHue(roundTo1(h * 360)),
     w: roundTo1(clamp0100(w * 100)),
     b: roundTo1(clamp0100(b_ * 100)),
-    a: ('a' in rgb ? rgb.a : 1)
+    a: 'a' in rgb ? rgb.a : 1,
   }
 }
 
@@ -64,13 +64,40 @@ export function hwbToRgb(hwb: HwbColor): RgbaColor {
   const q = f
 
   switch (i % 6) {
-    case 0: r = 1; g = q; b_color = 0; break
-    case 1: r = p; g = 1; b_color = 0; break
-    case 2: r = 0; g = 1; b_color = q; break
-    case 3: r = 0; g = p; b_color = 1; break
-    case 4: r = q; g = 0; b_color = 1; break
-    case 5: r = 1; g = 0; b_color = p; break
-    default: r = 0; g = 0; b_color = 0
+    case 0:
+      r = 1
+      g = q
+      b_color = 0
+      break
+    case 1:
+      r = p
+      g = 1
+      b_color = 0
+      break
+    case 2:
+      r = 0
+      g = 1
+      b_color = q
+      break
+    case 3:
+      r = 0
+      g = p
+      b_color = 1
+      break
+    case 4:
+      r = q
+      g = 0
+      b_color = 1
+      break
+    case 5:
+      r = 1
+      g = 0
+      b_color = p
+      break
+    default:
+      r = 0
+      g = 0
+      b_color = 0
   }
 
   // Apply whiteness and blackness
@@ -82,6 +109,6 @@ export function hwbToRgb(hwb: HwbColor): RgbaColor {
     r: Math.round(r * 255),
     g: Math.round(g * 255),
     b: Math.round(b_color * 255),
-    a
+    a,
   }
 }

@@ -17,12 +17,7 @@ export function grayscale(color: ColorInput): ColorClass {
  */
 export function invert(color: ColorInput): ColorClass {
   const c = toColor(color)
-  return new ColorClass(
-    255 - c.red(),
-    255 - c.green(),
-    255 - c.blue(),
-    c.alpha()
-  )
+  return new ColorClass(255 - c.red(), 255 - c.green(), 255 - c.blue(), c.alpha())
 }
 
 /**

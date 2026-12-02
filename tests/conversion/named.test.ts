@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { getNamedColor, rgbToName, findClosestNamedColor, NAMED_COLORS, namedColors } from '../../src/conversion/named.js'
+import {
+  getNamedColor,
+  rgbToName,
+  findClosestNamedColor,
+  NAMED_COLORS,
+  namedColors,
+} from '../../src/conversion/named.js'
 
 describe('getNamedColor', () => {
   it('should find basic colors', () => {

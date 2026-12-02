@@ -252,6 +252,8 @@ describe('toColor error messages', () => {
 
     const circular: Record<string, unknown> = {}
     circular.self = circular
-    expect(() => toColor(circular as unknown as ColorInput)).toThrow('Invalid color: [object Object]')
+    expect(() => toColor(circular as unknown as ColorInput)).toThrow(
+      'Invalid color: [object Object]'
+    )
   })
 })

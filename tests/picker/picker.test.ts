@@ -23,7 +23,7 @@ describe('ColorPicker', () => {
     it('should use value over defaultValue', () => {
       const picker = new ColorPicker({
         value: '#ff0000',
-        defaultValue: '#00ff00'
+        defaultValue: '#00ff00',
       })
       expect(picker.getValue().toHex()).toBe('#ff0000')
     })

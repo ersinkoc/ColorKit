@@ -3,11 +3,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // Mock document and window before importing modules
 const mockDocument = {
   addEventListener: vi.fn(),
-  removeEventListener: vi.fn()
+  removeEventListener: vi.fn(),
 }
 
 const mockWindow = {
-  EyeDropper: undefined
+  EyeDropper: undefined,
 }
 
 ;(globalThis as any).document = mockDocument
@@ -277,13 +277,13 @@ describe('PropsGetters', () => {
     it('saturation mouse down works', () => {
       const props = propsGetters.getSaturationAreaProps()
       const element = {
-        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 })
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
       }
       const event = {
         preventDefault: vi.fn(),
         currentTarget: element,
         clientX: 50,
-        clientY: 50
+        clientY: 50,
       } as unknown as MouseEvent
       props.onMouseDown(event)
       expect(event.preventDefault).toHaveBeenCalled()
@@ -293,13 +293,13 @@ describe('PropsGetters', () => {
     it('hue mouse down works', () => {
       const props = propsGetters.getHueSliderProps()
       const element = {
-        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 })
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 }),
       }
       const event = {
         preventDefault: vi.fn(),
         currentTarget: element,
         clientX: 50,
-        clientY: 10
+        clientY: 10,
       } as unknown as MouseEvent
       props.onMouseDown(event)
       expect(event.preventDefault).toHaveBeenCalled()
@@ -308,13 +308,13 @@ describe('PropsGetters', () => {
     it('alpha mouse down works', () => {
       const props = propsGetters.getAlphaSliderProps()
       const element = {
-        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 })
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 }),
       }
       const event = {
         preventDefault: vi.fn(),
         currentTarget: element,
         clientX: 50,
-        clientY: 10
+        clientY: 10,
       } as unknown as MouseEvent
       props.onMouseDown(event)
       expect(event.preventDefault).toHaveBeenCalled()
@@ -325,12 +325,12 @@ describe('PropsGetters', () => {
     it('saturation touch start works', () => {
       const props = propsGetters.getSaturationAreaProps()
       const element = {
-        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 })
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
       }
       const event = {
         preventDefault: vi.fn(),
         currentTarget: element,
-        touches: [{ clientX: 50, clientY: 50 }]
+        touches: [{ clientX: 50, clientY: 50 }],
       } as unknown as TouchEvent
       props.onTouchStart(event)
       expect(event.preventDefault).toHaveBeenCalled()
@@ -339,12 +339,12 @@ describe('PropsGetters', () => {
     it('hue touch start works', () => {
       const props = propsGetters.getHueSliderProps()
       const element = {
-        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 })
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 }),
       }
       const event = {
         preventDefault: vi.fn(),
         currentTarget: element,
-        touches: [{ clientX: 50, clientY: 10 }]
+        touches: [{ clientX: 50, clientY: 10 }],
       } as unknown as TouchEvent
       props.onTouchStart(event)
       expect(event.preventDefault).toHaveBeenCalled()
@@ -353,12 +353,12 @@ describe('PropsGetters', () => {
     it('alpha touch start works', () => {
       const props = propsGetters.getAlphaSliderProps()
       const element = {
-        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 })
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 20 }),
       }
       const event = {
         preventDefault: vi.fn(),
         currentTarget: element,
-        touches: [{ clientX: 50, clientY: 10 }]
+        touches: [{ clientX: 50, clientY: 10 }],
       } as unknown as TouchEvent
       props.onTouchStart(event)
       expect(event.preventDefault).toHaveBeenCalled()
@@ -477,7 +477,7 @@ describe('PropsGetters', () => {
     }
 
     const element = {
-      getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 })
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }),
     }
 
     const sliders = [
@@ -486,20 +486,20 @@ describe('PropsGetters', () => {
         props: () => propsGetters.getSaturationAreaProps(),
         read: () => [picker.getState().saturation, picker.getState().brightness],
         // x = 150/200, y = 25/100
-        expected: [75, 75]
+        expected: [75, 75],
       },
       {
         name: 'hue',
         props: () => propsGetters.getHueSliderProps(),
         read: () => [picker.getState().hue],
-        expected: [270]
+        expected: [270],
       },
       {
         name: 'alpha',
         props: () => propsGetters.getAlphaSliderProps(),
         read: () => [picker.getState().alpha],
-        expected: [0.75]
-      }
+        expected: [0.75],
+      },
     ]
 
     for (const slider of sliders) {
@@ -508,7 +508,7 @@ describe('PropsGetters', () => {
           preventDefault: vi.fn(),
           currentTarget: element,
           clientX: 20,
-          clientY: 80
+          clientY: 80,
         } as unknown as MouseEvent)
 
         const move = listener('mousemove')
@@ -525,7 +525,7 @@ describe('PropsGetters', () => {
         slider.props().onTouchStart({
           preventDefault: vi.fn(),
           currentTarget: element,
-          touches: [{ clientX: 20, clientY: 80 }]
+          touches: [{ clientX: 20, clientY: 80 }],
         } as unknown as TouchEvent)
 
         const move = listener('touchmove')
@@ -547,7 +547,7 @@ describe('PropsGetters', () => {
         slider.props().onTouchStart({
           preventDefault: vi.fn(),
           currentTarget: element,
-          touches: []
+          touches: [],
         } as unknown as TouchEvent)
         expect(slider.read()).toEqual(before)
         expect(mockDocument.addEventListener).not.toHaveBeenCalled()

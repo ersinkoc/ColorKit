@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { isReadable, getReadableColor, suggestForeground } from '../../src/accessibility/readable.js'
+import {
+  isReadable,
+  getReadableColor,
+  suggestForeground,
+} from '../../src/accessibility/readable.js'
 import { ColorClass } from '../../src/core/color.js'
 import { parseColor } from '../../src/core/parse.js'
 

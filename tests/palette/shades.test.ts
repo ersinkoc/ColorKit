@@ -44,7 +44,7 @@ describe('generateShades', () => {
     const color = new ColorClass(255, 0, 0, 0.5)
     const shades = generateShades(color)
 
-    shades.forEach(shade => {
+    shades.forEach((shade) => {
       expect(shade.alpha()).toBe(0.5)
     })
   })
@@ -53,7 +53,7 @@ describe('generateShades', () => {
     const color = new ColorClass(255, 0, 0)
     const shades = generateShades(color)
 
-    shades.forEach(shade => {
+    shades.forEach((shade) => {
       expect(shade).toBeInstanceOf(ColorClass)
     })
   })

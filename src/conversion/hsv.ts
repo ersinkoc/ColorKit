@@ -12,7 +12,7 @@ export function rgbToHsv(rgb: RgbColor): HsvaColor {
     h: normalizeHue(roundTo1(hsv.h)),
     s: roundTo1(hsv.s),
     v: roundTo1(hsv.v),
-    a: hsv.a
+    a: hsv.a,
   }
 }
 
@@ -51,7 +51,7 @@ export function rgbToHsvRaw(rgb: RgbColor): HsvaColor {
     h: normalizeHue(h * 360),
     s: clamp0100(s * 100),
     v: clamp0100(v * 100),
-    a: ('a' in rgb && (rgb as RgbaColor).a !== undefined ? (rgb as RgbaColor).a : 1)
+    a: 'a' in rgb && (rgb as RgbaColor).a !== undefined ? (rgb as RgbaColor).a : 1,
   }
 }
 
@@ -63,7 +63,7 @@ export function hsvToRgb(hsv: HsvColor | HsvaColor): RgbaColor {
   const h = normalizeHue(hsv.h) / 360
   const s = clamp0100(hsv.s) / 100
   const v = clamp0100(hsv.v) / 100
-  const a = ('a' in hsv && hsv.a !== undefined ? hsv.a : 1)
+  const a = 'a' in hsv && hsv.a !== undefined ? hsv.a : 1
 
   let r: number, g: number, b: number
 
@@ -74,20 +74,47 @@ export function hsvToRgb(hsv: HsvColor | HsvaColor): RgbaColor {
   const t = v * (1 - (1 - f) * s)
 
   switch (i % 6) {
-    case 0: r = v; g = t; b = p; break
-    case 1: r = q; g = v; b = p; break
-    case 2: r = p; g = v; b = t; break
-    case 3: r = p; g = q; b = v; break
-    case 4: r = t; g = p; b = v; break
-    case 5: r = v; g = p; b = q; break
-    default: r = 0; g = 0; b = 0
+    case 0:
+      r = v
+      g = t
+      b = p
+      break
+    case 1:
+      r = q
+      g = v
+      b = p
+      break
+    case 2:
+      r = p
+      g = v
+      b = t
+      break
+    case 3:
+      r = p
+      g = q
+      b = v
+      break
+    case 4:
+      r = t
+      g = p
+      b = v
+      break
+    case 5:
+      r = v
+      g = p
+      b = q
+      break
+    default:
+      r = 0
+      g = 0
+      b = 0
   }
 
   return {
     r: Math.round(r * 255),
     g: Math.round(g * 255),
     b: Math.round(b * 255),
-    a
+    a,
   }
 }
 
@@ -106,7 +133,7 @@ export function hsvToHsl(hsv: HsvColor): HslaColor {
     h: hsv.h,
     s: roundTo1(clamp0100(sHsl * 100)),
     l: roundTo1(clamp0100(l * 100)),
-    a: ('a' in hsv ? (hsv as HsvaColor).a : 1)
+    a: 'a' in hsv ? (hsv as HsvaColor).a : 1,
   }
 }
 
@@ -125,6 +152,6 @@ export function hslToHsv(hsl: HslColor): HsvaColor {
     h: hsl.h,
     s: roundTo1(clamp0100(sHsv * 100)),
     v: roundTo1(clamp0100(v * 100)),
-    a: ('a' in hsl ? (hsl as HslaColor).a : 1)
+    a: 'a' in hsl ? (hsl as HslaColor).a : 1,
   }
 }

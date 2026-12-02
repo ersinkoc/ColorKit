@@ -4,16 +4,13 @@ import { parseColor } from '../core/parse.js'
 /**
  * Create a CSS gradient string
  */
-export function createGradient(
-  stops: GradientStop[],
-  options: GradientOptions = {}
-): string {
+export function createGradient(stops: GradientStop[], options: GradientOptions = {}): string {
   const { type = 'linear', angle = 90 } = options
 
   const sortedStops = [...stops].sort((a, b) => a.position - b.position)
 
   const stopsStr = sortedStops
-    .map(stop => {
+    .map((stop) => {
       const c = parseColor(stop.color)
       // Keep alpha: 'transparent' / rgba() stops must not turn opaque
       return c ? `${c.alpha() < 1 ? c.toHex8() : c.toHex()} ${stop.position}%` : ''
@@ -83,8 +80,8 @@ function parseAngle(token: string): number | null {
  */
 function parseDirection(direction: string): number | null {
   const words = direction.trim().toLowerCase().split(/\s+/)
-  const vertical = words.find(word => word === 'top' || word === 'bottom')
-  const horizontal = words.find(word => word === 'left' || word === 'right')
+  const vertical = words.find((word) => word === 'top' || word === 'bottom')
+  const horizontal = words.find((word) => word === 'left' || word === 'right')
   const known = (vertical ? 1 : 0) + (horizontal ? 1 : 0)
   if (known === 0 || known !== words.length) return null
   if (!horizontal) return vertical === 'top' ? 0 : 180
@@ -113,7 +110,7 @@ function splitTopLevel(input: string): string[] | null {
   }
   if (depth !== 0) return null
   parts.push(current.trim())
-  return parts.filter(part => part !== '')
+  return parts.filter((part) => part !== '')
 }
 
 /** Split "<color> [<position>%]" where the color may contain spaces, e.g. "rgb(0 0 0) 50%". */
@@ -135,7 +132,7 @@ function splitStop(stop: string): { color: string; position: number | undefined 
  */
 function parseStops(stops: string[]): Array<{ color: string; position: number }> {
   const parsed = stops.map(splitStop)
-  const positions = parsed.map(stop => stop.position)
+  const positions = parsed.map((stop) => stop.position)
   const last = positions.length - 1
   if (last >= 0 && positions[0] === undefined) positions[0] = 0
   if (last > 0 && positions[last] === undefined) positions[last] = 100

@@ -16,7 +16,7 @@ describe('generateTones', () => {
     const tones = generateTones('#ff0000', 3)
     expect(tones.length).toBeGreaterThan(1)
     // All should be valid colors
-    tones.forEach(t => {
+    tones.forEach((t) => {
       expect(t.toHex()).toMatch(/^#[0-9a-f]{6}$/i)
     })
   })

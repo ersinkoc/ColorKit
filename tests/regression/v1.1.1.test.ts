@@ -9,7 +9,7 @@ import {
   ColorClass,
   getTriadic,
   getMonochromatic,
-  parseGradient
+  parseGradient,
 } from '../../src/index'
 
 describe('exported Color type (1.1.1)', () => {
@@ -20,7 +20,12 @@ describe('exported Color type (1.1.1)', () => {
     const d: Color = c.lighten(10).spin(30).mix('#000')
     const e: Color = rgb(255, 0, 0)
     const f: Color = getTriadic('#ff0000')[0]!
-    expect([c.toHex(), d.toHex(), e.toHex(), f.toHex()]).toEqual(['#ffffff', '#808080', '#ff0000', '#ff0000'])
+    expect([c.toHex(), d.toHex(), e.toHex(), f.toHex()]).toEqual([
+      '#ffffff',
+      '#808080',
+      '#ff0000',
+      '#ff0000',
+    ])
   })
 
   it('keeps Color usable as the constructor and with instanceof', () => {
@@ -34,7 +39,7 @@ describe('exported Color type (1.1.1)', () => {
 })
 
 describe('parseGradient stop positions (1.1.1)', () => {
-  const positions = (css: string) => parseGradient(css)!.stops.map(s => s.position)
+  const positions = (css: string) => parseGradient(css)!.stops.map((s) => s.position)
 
   it('puts a first stop without position at 0% and a last one at 100%', () => {
     expect(positions('linear-gradient(red, blue)')).toEqual([0, 100])
@@ -44,10 +49,15 @@ describe('parseGradient stop positions (1.1.1)', () => {
 
   it('spreads stops without positions evenly between their neighbours', () => {
     expect(positions('linear-gradient(red, lime, blue)')).toEqual([0, 50, 100])
-    expect(positions('linear-gradient(90deg, red, lime, blue 80%, white)')).toEqual([0, 40, 80, 100])
-    expect(positions('radial-gradient(circle, red 10%, lime, aqua, blue 70%)')).toEqual([10, 30, 50, 70])
-    expect(positions('linear-gradient(red 0%, rgb(0, 255, 0), hsl(240, 100%, 50%), blue 90%, white)'))
-      .toEqual([0, 30, 60, 90, 100])
+    expect(positions('linear-gradient(90deg, red, lime, blue 80%, white)')).toEqual([
+      0, 40, 80, 100,
+    ])
+    expect(positions('radial-gradient(circle, red 10%, lime, aqua, blue 70%)')).toEqual([
+      10, 30, 50, 70,
+    ])
+    expect(
+      positions('linear-gradient(red 0%, rgb(0, 255, 0), hsl(240, 100%, 50%), blue 90%, white)')
+    ).toEqual([0, 30, 60, 90, 100])
   })
 
   it('keeps explicit positions and handles a single stop', () => {
@@ -68,18 +78,18 @@ describe('getMonochromatic (1.1.1)', () => {
 
   it('never clips to pure white or black and keeps colors distinct', () => {
     for (const base of ['#3b82f6', '#ff0000', '#fef3c7', '#1e1b4b', '#808080']) {
-      const hexes = getMonochromatic(base, 7).map(c => c.toHex())
+      const hexes = getMonochromatic(base, 7).map((c) => c.toHex())
       expect(hexes).not.toContain('#ffffff')
       expect(hexes).not.toContain('#000000')
       expect(new Set(hexes).size).toBe(7)
     }
-    const lightness = getMonochromatic('#3b82f6', 5).map(c => c.lightness())
+    const lightness = getMonochromatic('#3b82f6', 5).map((c) => c.lightness())
     expect(Math.min(...lightness)).toBeGreaterThan(0)
     expect(Math.max(...lightness)).toBeLessThan(100)
   })
 
   it('alternates darker and lighter variations moving away from the base', () => {
-    const [base, d1, l1, d2, l2] = getMonochromatic('#3b82f6', 5).map(c => c.lightness())
+    const [base, d1, l1, d2, l2] = getMonochromatic('#3b82f6', 5).map((c) => c.lightness())
     expect(d1!).toBeLessThan(base!)
     expect(l1!).toBeGreaterThan(base!)
     expect(d2!).toBeLessThan(d1!)
@@ -92,9 +102,13 @@ describe('getMonochromatic (1.1.1)', () => {
       expect(c.alpha()).toBe(0.5)
       expect(c.hue()).toBe(0)
     }
-    expect(getMonochromatic('#ff0000', 0).map(c => c.toHex())).toEqual(['#ff0000'])
-    expect(getMonochromatic('#ff0000', Number.NaN).map(c => c.toHex())).toEqual(['#ff0000'])
+    expect(getMonochromatic('#ff0000', 0).map((c) => c.toHex())).toEqual(['#ff0000'])
+    expect(getMonochromatic('#ff0000', Number.NaN).map((c) => c.toHex())).toEqual(['#ff0000'])
     expect(getMonochromatic('#ff0000', 2.9)).toHaveLength(2)
-    expect(getMonochromatic('#000000', 3).map(c => c.toHex())).toEqual(['#000000', '#555555', '#aaaaaa'])
+    expect(getMonochromatic('#000000', 3).map((c) => c.toHex())).toEqual([
+      '#000000',
+      '#555555',
+      '#aaaaaa',
+    ])
   })
 })

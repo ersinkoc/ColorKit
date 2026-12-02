@@ -121,7 +121,7 @@ describe('round-trip RGB <-> HSL', () => {
       { r: 0, g: 0, b: 255 },
     ]
 
-    colors.forEach(color => {
+    colors.forEach((color) => {
       const hsl = rgbToHsl(color)
       const back = hslToRgb(hsl)
       expect(back).toEqual({ ...color, a: 1 })

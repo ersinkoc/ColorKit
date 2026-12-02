@@ -6,7 +6,7 @@ describe('createGradient', () => {
   it('should create linear gradient by default', () => {
     const stops = [
       { color: '#ff0000', position: 0 },
-      { color: '#0000ff', position: 100 }
+      { color: '#0000ff', position: 100 },
     ]
     const gradient = createGradient(stops)
 
@@ -17,7 +17,7 @@ describe('createGradient', () => {
   it('should create radial gradient', () => {
     const stops = [
       { color: '#ff0000', position: 0 },
-      { color: '#0000ff', position: 100 }
+      { color: '#0000ff', position: 100 },
     ]
     const gradient = createGradient(stops, { type: 'radial' })
 
@@ -27,7 +27,7 @@ describe('createGradient', () => {
   it('should use custom angle for linear', () => {
     const stops = [
       { color: '#ff0000', position: 0 },
-      { color: '#0000ff', position: 100 }
+      { color: '#0000ff', position: 100 },
     ]
     const gradient = createGradient(stops, { type: 'linear', angle: 45 })
 
@@ -38,7 +38,7 @@ describe('createGradient', () => {
     const stops = [
       { color: '#ff0000', position: 100 },
       { color: '#00ff00', position: 0 },
-      { color: '#0000ff', position: 50 }
+      { color: '#0000ff', position: 50 },
     ]
     const gradient = createGradient(stops)
 
@@ -55,7 +55,7 @@ describe('createGradient', () => {
   it('should handle ColorClass inputs', () => {
     const stops = [
       { color: new ColorClass(255, 0, 0), position: 0 },
-      { color: new ColorClass(0, 0, 255), position: 100 }
+      { color: new ColorClass(0, 0, 255), position: 100 },
     ]
     const gradient = createGradient(stops)
     expect(gradient).toContain('#ff0000')

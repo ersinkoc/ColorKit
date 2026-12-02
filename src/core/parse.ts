@@ -25,7 +25,7 @@ const FUNCTION_NAMES: Record<string, FunctionName> = {
   hsv: 'hsv',
   hsva: 'hsv',
   hwb: 'hwb',
-  cmyk: 'cmyk'
+  cmyk: 'cmyk',
 }
 
 interface ParsedFunction {
@@ -144,7 +144,9 @@ function splitFunction(str: string): ParsedFunction | null {
   if (!match) return null
 
   const written = match[1]!.toLowerCase()
-  const name = Object.prototype.hasOwnProperty.call(FUNCTION_NAMES, written) ? FUNCTION_NAMES[written] : undefined
+  const name = Object.prototype.hasOwnProperty.call(FUNCTION_NAMES, written)
+    ? FUNCTION_NAMES[written]
+    : undefined
   if (!name) return null
 
   const slashParts = match[2]!.split('/')
@@ -152,13 +154,14 @@ function splitFunction(str: string): ParsedFunction | null {
 
   const main = slashParts[0]!.trim()
   let alpha = slashParts[1]?.trim()
-  if (alpha !== undefined && (alpha === '' || WHITESPACE_REGEX.test(alpha) || alpha.includes(','))) return null
+  if (alpha !== undefined && (alpha === '' || WHITESPACE_REGEX.test(alpha) || alpha.includes(',')))
+    return null
 
   const channels = main.includes(',')
-    ? main.split(',').map(part => part.trim())
+    ? main.split(',').map((part) => part.trim())
     : main.split(WHITESPACE_REGEX)
 
-  if (channels.some(part => part === '')) return null
+  if (channels.some((part) => part === '')) return null
 
   const expected = name === 'cmyk' ? 4 : 3
   if (name !== 'cmyk' && alpha === undefined && channels.length === expected + 1) {
@@ -185,11 +188,16 @@ function parseHue(token: string): number | null {
   if (!n) return null
   switch (n.unit) {
     case '':
-    case 'deg': return normalizeHue(n.value)
-    case 'rad': return normalizeHue((n.value * 180) / Math.PI)
-    case 'grad': return normalizeHue(n.value * 0.9)
-    case 'turn': return normalizeHue(n.value * 360)
-    default: return null
+    case 'deg':
+      return normalizeHue(n.value)
+    case 'rad':
+      return normalizeHue((n.value * 180) / Math.PI)
+    case 'grad':
+      return normalizeHue(n.value * 0.9)
+    case 'turn':
+      return normalizeHue(n.value * 360)
+    default:
+      return null
   }
 }
 
@@ -313,7 +321,12 @@ function parseObject(input: object): ColorClass | null {
   // CMYK
   if ('c' in o && 'm' in o && 'y' in o && 'k' in o) {
     if (!isNum(o.c) || !isNum(o.m) || !isNum(o.y) || !isNum(o.k)) return null
-    const rgb = cmykToRgb({ c: clamp0100(o.c), m: clamp0100(o.m), y: clamp0100(o.y), k: clamp0100(o.k) })
+    const rgb = cmykToRgb({
+      c: clamp0100(o.c),
+      m: clamp0100(o.m),
+      y: clamp0100(o.y),
+      k: clamp0100(o.k),
+    })
     return new ColorClass(rgb.r, rgb.g, rgb.b, rgb.a)
   }
 
@@ -337,10 +350,14 @@ export function detectFormat(str: string): ColorFormat | null {
   if (fn) {
     if (!functionToRgba(fn)) return null
     switch (fn.name) {
-      case 'rgb': return fn.written === 'rgba' ? 'rgba' : 'rgb'
-      case 'hsl': return fn.written === 'hsla' ? 'hsla' : 'hsl'
-      case 'hsv': return fn.written === 'hsva' ? 'hsva' : 'hsv'
-      default: return fn.name
+      case 'rgb':
+        return fn.written === 'rgba' ? 'rgba' : 'rgb'
+      case 'hsl':
+        return fn.written === 'hsla' ? 'hsla' : 'hsl'
+      case 'hsv':
+        return fn.written === 'hsva' ? 'hsva' : 'hsv'
+      default:
+        return fn.name
     }
   }
 

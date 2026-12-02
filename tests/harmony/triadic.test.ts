@@ -8,14 +8,14 @@ describe('getTriadic', () => {
     const triadic = getTriadic(color)
 
     expect(triadic).toHaveLength(3)
-    triadic.forEach(c => expect(c).toBeInstanceOf(ColorClass))
+    triadic.forEach((c) => expect(c).toBeInstanceOf(ColorClass))
   })
 
   it('should space colors 120 degrees apart', () => {
     const color = new ColorClass(255, 0, 0) // Red (hue 0)
     const triadic = getTriadic(color)
 
-    const hues = triadic.map(c => c.toHsl().h)
+    const hues = triadic.map((c) => c.toHsl().h)
     expect(hues[0]).toBe(0) // Red
     expect(hues[1]).toBe(120) // Green
     expect(hues[2]).toBe(240) // Blue
@@ -30,7 +30,7 @@ describe('getTriadic', () => {
     const color = new ColorClass(255, 0, 0) // 100% saturated
     const triadic = getTriadic(color)
 
-    triadic.forEach(c => {
+    triadic.forEach((c) => {
       expect(c.toHsl().s).toBe(100)
     })
   })
@@ -39,7 +39,7 @@ describe('getTriadic', () => {
     const color = new ColorClass(255, 0, 0) // 50% lightness
     const triadic = getTriadic(color)
 
-    triadic.forEach(c => {
+    triadic.forEach((c) => {
       expect(c.toHsl().l).toBe(50)
     })
   })
@@ -48,7 +48,7 @@ describe('getTriadic', () => {
     const color = new ColorClass(255, 0, 0, 0.5)
     const triadic = getTriadic(color)
 
-    triadic.forEach(c => {
+    triadic.forEach((c) => {
       expect(c.alpha()).toBe(0.5)
     })
   })

@@ -6,7 +6,7 @@ import type {
   PickerEventHandler,
   ColorInput,
   ColorFormat,
-  HsvaColor
+  HsvaColor,
 } from '../types.js'
 import { ColorClass } from '../core/color.js'
 import { parseColor, toColor } from '../core/parse.js'
@@ -44,7 +44,7 @@ export class ColorPicker {
       inputValue: color.toString(this._config.inputFormat || 'hex'),
       inputFormat: this._config.inputFormat || 'hex',
       isDragging: false,
-      activeArea: null
+      activeArea: null,
     }
   }
 
@@ -167,14 +167,19 @@ export class ColorPicker {
   // ============ EYE DROPPER ============
 
   isEyeDropperSupported(): boolean {
-    return typeof window !== 'undefined' && typeof (window as unknown as { EyeDropper?: unknown }).EyeDropper !== 'undefined'
+    return (
+      typeof window !== 'undefined' &&
+      typeof (window as unknown as { EyeDropper?: unknown }).EyeDropper !== 'undefined'
+    )
   }
 
   async pickFromScreen(): Promise<ReturnType<typeof parseColor> | null> {
     if (!this.isEyeDropperSupported()) return null
 
     try {
-      const EyeDropperCtor = (window as unknown as { EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> } }).EyeDropper
+      const EyeDropperCtor = (
+        window as unknown as { EyeDropper: new () => { open(): Promise<{ sRGBHex: string }> } }
+      ).EyeDropper
       const result = await new EyeDropperCtor().open()
       const color = parseColor(result.sRGBHex)
       if (color) {
@@ -201,7 +206,9 @@ export class ColorPicker {
   }
 
   emit<E extends PickerEvent>(event: E, ...args: unknown[]): void {
-    this._listeners.get(event)?.forEach(handler => (handler as (...a: unknown[]) => unknown)(...args))
+    this._listeners
+      .get(event)
+      ?.forEach((handler) => (handler as (...a: unknown[]) => unknown)(...args))
   }
 
   // ============ CONFIG ============
@@ -223,7 +230,7 @@ export class ColorPicker {
         const target = e.target as HTMLInputElement
         this.setInputValue(target.value)
         this.parseInput()
-      }
+      },
     }
   }
 
@@ -234,20 +241,20 @@ export class ColorPicker {
         const x = (e.clientX - rect.left) / rect.width
         const y = (e.clientY - rect.top) / rect.height
         this.setFromPosition('saturation', { x, y })
-      }
+      },
     }
   }
 
   getHueSliderProps(): { value: number; onChange: (hue: number) => void } {
     return {
       value: this._state.hue,
-      onChange: (hue: number) => this.setHue(hue)
+      onChange: (hue: number) => this.setHue(hue),
     }
   }
 
   getAlphaSliderProps(): { value: number } {
     return {
-      value: this._state.alpha
+      value: this._state.alpha,
     }
   }
 
@@ -265,7 +272,7 @@ export class ColorPicker {
       h: this._state.hue,
       s: this._state.saturation,
       v: this._state.brightness,
-      a: this._state.alpha
+      a: this._state.alpha,
     }
     const rgb = hsvToRgb(hsva)
 

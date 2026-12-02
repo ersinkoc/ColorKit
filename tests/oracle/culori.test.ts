@@ -3,7 +3,16 @@
  * implementation), used here as a test-only oracle.
  */
 import { describe, it, expect } from 'vitest'
-import { parse, converter, wcagLuminance, wcagContrast, colorsNamed, differenceEuclidean, blend as culoriBlend, formatHex } from 'culori'
+import {
+  parse,
+  converter,
+  wcagLuminance,
+  wcagContrast,
+  colorsNamed,
+  differenceEuclidean,
+  blend as culoriBlend,
+  formatHex,
+} from 'culori'
 import {
   color,
   rgb,
@@ -46,16 +55,47 @@ function* sampleRgb(step: number): Generator<[number, number, number]> {
 
 describe('CSS parsing matches culori', () => {
   const cases = [
-    '#f00', '#F00', '#f008', '#ff000080', '#12345678', '#abcdef', 'ABCDEF',
-    'rgb(255, 0, 0)', 'rgba(255, 0, 0, 0.5)', 'rgb(255 0 0)', 'rgb(1 2 3 / 50%)',
-    'rgb(100%, 50%, 0%)', 'rgb(12.6 200.4 7)', 'RGB(1, 2, 3)', 'rgba(1,2,3,.25)',
-    'rgb(300, -20, 128)', 'rgba(0, 0, 0, 1.5)', 'rgb(0 0 0 / -10%)',
-    'hsl(0, 100%, 50%)', 'hsl(120 100% 50%)', 'hsl(240deg 100% 50% / 0.3)', 'hsla(30, 50%, 60%, .8)',
-    'hsl(-30, 100%, 50%)', 'hsl(390, 100%, 50%)', 'hsl(0.25turn 60% 40%)', 'hsl(1rad 60% 40%)',
-    'hsl(100grad 60% 40%)', 'hsl(200, 0%, 37%)', 'hsl(200 50% 0%)', 'hsl(200 50% 100%)',
-    'hsl(45.5, 33.3%, 66.6%)', 'hsl(0, 150%, 50%)',
-    'hwb(0 0% 0%)', 'hwb(120 20% 30%)', 'hwb(200 60% 60%)', 'hwb(-90 10% 10% / 25%)',
-    'red', 'RebeccaPurple', 'transparent', 'lightgoldenrodyellow', '  teal  ',
+    '#f00',
+    '#F00',
+    '#f008',
+    '#ff000080',
+    '#12345678',
+    '#abcdef',
+    'ABCDEF',
+    'rgb(255, 0, 0)',
+    'rgba(255, 0, 0, 0.5)',
+    'rgb(255 0 0)',
+    'rgb(1 2 3 / 50%)',
+    'rgb(100%, 50%, 0%)',
+    'rgb(12.6 200.4 7)',
+    'RGB(1, 2, 3)',
+    'rgba(1,2,3,.25)',
+    'rgb(300, -20, 128)',
+    'rgba(0, 0, 0, 1.5)',
+    'rgb(0 0 0 / -10%)',
+    'hsl(0, 100%, 50%)',
+    'hsl(120 100% 50%)',
+    'hsl(240deg 100% 50% / 0.3)',
+    'hsla(30, 50%, 60%, .8)',
+    'hsl(-30, 100%, 50%)',
+    'hsl(390, 100%, 50%)',
+    'hsl(0.25turn 60% 40%)',
+    'hsl(1rad 60% 40%)',
+    'hsl(100grad 60% 40%)',
+    'hsl(200, 0%, 37%)',
+    'hsl(200 50% 0%)',
+    'hsl(200 50% 100%)',
+    'hsl(45.5, 33.3%, 66.6%)',
+    'hsl(0, 150%, 50%)',
+    'hwb(0 0% 0%)',
+    'hwb(120 20% 30%)',
+    'hwb(200 60% 60%)',
+    'hwb(-90 10% 10% / 25%)',
+    'red',
+    'RebeccaPurple',
+    'transparent',
+    'lightgoldenrodyellow',
+    '  teal  ',
   ]
   for (const css of cases) {
     it(css, () => {
@@ -71,7 +111,14 @@ describe('CSS parsing matches culori', () => {
   }
 
   it('rejects strings culori rejects', () => {
-    for (const css of ['rgb(1, 2)', 'rgb(1 2 3 / 4 / 5)', 'hsl(10%, 50%, 50%)', '#12345', 'nope', '']) {
+    for (const css of [
+      'rgb(1, 2)',
+      'rgb(1 2 3 / 4 / 5)',
+      'hsl(10%, 50%, 50%)',
+      '#12345',
+      'nope',
+      '',
+    ]) {
       expect(parse(css), css).toBeUndefined()
       expect(color(css), css).toBeNull()
     }
@@ -149,8 +196,18 @@ describe('conversions match culori', () => {
     for (const [r, g, b] of sampleRgb(5)) {
       const viaHsl = hslToRgb(rgbToHsl({ r, g, b }))
       const viaHsv = hsvToRgb(rgbToHsv({ r, g, b }))
-      maxHsl = Math.max(maxHsl, Math.abs(viaHsl.r - r), Math.abs(viaHsl.g - g), Math.abs(viaHsl.b - b))
-      maxHsv = Math.max(maxHsv, Math.abs(viaHsv.r - r), Math.abs(viaHsv.g - g), Math.abs(viaHsv.b - b))
+      maxHsl = Math.max(
+        maxHsl,
+        Math.abs(viaHsl.r - r),
+        Math.abs(viaHsl.g - g),
+        Math.abs(viaHsl.b - b)
+      )
+      maxHsv = Math.max(
+        maxHsv,
+        Math.abs(viaHsv.r - r),
+        Math.abs(viaHsv.g - g),
+        Math.abs(viaHsv.b - b)
+      )
     }
     expect(maxHsl).toBeLessThanOrEqual(3)
     expect(maxHsv).toBeLessThanOrEqual(1)
@@ -181,8 +238,12 @@ describe('deltaE (CIE76) matches culori lab65 euclidean distance', () => {
   it('agrees within 0.05', () => {
     const delta = differenceEuclidean('lab65')
     const pairs: Array<[string, string]> = [
-      ['#ff0000', '#00ff00'], ['#123456', '#654321'], ['#ffffff', '#000000'],
-      ['#808080', '#818181'], ['#3498db', '#2980b9'], ['#ffff00', '#0000ff'],
+      ['#ff0000', '#00ff00'],
+      ['#123456', '#654321'],
+      ['#ffffff', '#000000'],
+      ['#808080', '#818181'],
+      ['#3498db', '#2980b9'],
+      ['#ffff00', '#0000ff'],
     ]
     for (const [a, b] of pairs) {
       expect(Math.abs(deltaE(a, b) - delta(a, b)), `${a} ${b}`).toBeLessThan(0.05)
@@ -197,11 +258,26 @@ describe('blend modes follow the W3C Compositing spec (color1 = source/top, colo
   it('non-commutative modes match culori (backdrop first)', () => {
     // culori's overlay/hard-light upper branch deviates from the spec, so those
     // two are checked against hand-computed values below.
-    for (const mode of ['normal', 'multiply', 'screen', 'darken', 'lighten', 'color-dodge', 'color-burn', 'soft-light', 'difference', 'exclusion'] as const) {
-      expect(blend(top, bottom, mode).toHex(), mode).toBe(formatHex(culoriBlend([bottom, top], mode)))
+    for (const mode of [
+      'normal',
+      'multiply',
+      'screen',
+      'darken',
+      'lighten',
+      'color-dodge',
+      'color-burn',
+      'soft-light',
+      'difference',
+      'exclusion',
+    ] as const) {
+      expect(blend(top, bottom, mode).toHex(), mode).toBe(
+        formatHex(culoriBlend([bottom, top], mode))
+      )
     }
     // soft-light with a dark backdrop exercises the D(Cb) <= 0.25 branch
-    expect(blend('#e0e0e0', '#202020', 'soft-light').toHex()).toBe(formatHex(culoriBlend(['#202020', '#e0e0e0'], 'soft-light')))
+    expect(blend('#e0e0e0', '#202020', 'soft-light').toHex()).toBe(
+      formatHex(culoriBlend(['#202020', '#e0e0e0'], 'soft-light'))
+    )
   })
 
   it('overlay and hard-light (hand-computed from the spec)', () => {

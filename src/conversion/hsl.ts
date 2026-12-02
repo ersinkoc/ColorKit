@@ -14,7 +14,7 @@ export function rgbToHsl(rgb: RgbColor): HslaColor {
     h: normalizeHue(Math.round(hsl.h)),
     s: roundTo1(hsl.s),
     l: roundTo1(hsl.l),
-    a: hsl.a
+    a: hsl.a,
   }
 }
 
@@ -55,7 +55,7 @@ export function rgbToHslRaw(rgb: RgbColor): HslaColor {
     h: normalizeHue(h * 360),
     s: clamp0100(s * 100),
     l: clamp0100(l * 100),
-    a: ('a' in rgb && (rgb as RgbaColor).a !== undefined ? (rgb as RgbaColor).a : 1)
+    a: 'a' in rgb && (rgb as RgbaColor).a !== undefined ? (rgb as RgbaColor).a : 1,
   }
 }
 
@@ -67,7 +67,7 @@ export function hslToRgb(hsl: HslColor | HslaColor): RgbaColor {
   const h = normalizeHue(hsl.h) / 360
   const s = clamp0100(hsl.s) / 100
   const l = clamp0100(hsl.l) / 100
-  const a = ('a' in hsl && hsl.a !== undefined ? hsl.a : 1)
+  const a = 'a' in hsl && hsl.a !== undefined ? hsl.a : 1
 
   let r: number, g: number, b: number
 
@@ -77,24 +77,24 @@ export function hslToRgb(hsl: HslColor | HslaColor): RgbaColor {
     const hue2rgb = (p: number, q: number, t: number) => {
       if (t < 0) t += 1
       if (t > 1) t -= 1
-      if (t < 1/6) return p + (q - p) * 6 * t
-      if (t < 1/2) return q
-      if (t < 2/3) return p + (q - p) * (2/3 - t) * 6
+      if (t < 1 / 6) return p + (q - p) * 6 * t
+      if (t < 1 / 2) return q
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
       return p
     }
 
     const q = l < 0.5 ? l * (1 + s) : l + s - l * s
     const p = 2 * l - q
 
-    r = hue2rgb(p, q, h + 1/3)
+    r = hue2rgb(p, q, h + 1 / 3)
     g = hue2rgb(p, q, h)
-    b = hue2rgb(p, q, h - 1/3)
+    b = hue2rgb(p, q, h - 1 / 3)
   }
 
   return {
     r: Math.round(r * 255),
     g: Math.round(g * 255),
     b: Math.round(b * 255),
-    a
+    a,
   }
 }

@@ -24,6 +24,6 @@ export function parseColorTyped(input: string): {
   return {
     valid: color !== null,
     color,
-    format
+    format,
   }
 }

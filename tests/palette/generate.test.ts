@@ -22,7 +22,7 @@ describe('generatePalette', () => {
     const color = new ColorClass(255, 0, 0)
     const palette = generatePalette(color)
 
-    Object.values(palette).forEach(hex => {
+    Object.values(palette).forEach((hex) => {
       expect(hex).toMatch(/^#[0-9a-f]{6}$/i)
     })
   })
@@ -55,6 +55,10 @@ describe('generatePalette', () => {
     const palette = generatePalette(color, { tints: 3, shades: 3 })
 
     // 3 tints (50-250), the base (500) and 3 shades (600, 700, 950)
-    expect(Object.keys(palette).map(Number).sort((a, b) => a - b)).toEqual([50, 150, 250, 500, 600, 700, 950])
+    expect(
+      Object.keys(palette)
+        .map(Number)
+        .sort((a, b) => a - b)
+    ).toEqual([50, 150, 250, 500, 600, 700, 950])
   })
 })

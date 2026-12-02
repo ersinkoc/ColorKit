@@ -93,7 +93,7 @@ describe('ColorPicker lifecycle', () => {
 
   it('pickFromScreen uses the EyeDropper API when available', async () => {
     const changes: Color[] = []
-    const picker = createColorPicker({ value: '#ff0000', onChange: c => changes.push(c) })
+    const picker = createColorPicker({ value: '#ff0000', onChange: (c) => changes.push(c) })
     expect(await picker.pickFromScreen()).toBeNull()
 
     vi.stubGlobal('window', {

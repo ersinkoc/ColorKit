@@ -1,6 +1,10 @@
 import type { ColorInput } from '../types.js'
 import { parseColor } from '../core/parse.js'
-import { getNamedColor as getNamed, findClosestNamedColor as findClosest, namedColors as named } from '../conversion/named.js'
+import {
+  getNamedColor as getNamed,
+  findClosestNamedColor as findClosest,
+  namedColors as named,
+} from '../conversion/named.js'
 import { ColorClass } from '../core/color.js'
 
 /**

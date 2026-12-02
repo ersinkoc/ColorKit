@@ -15,7 +15,7 @@ describe('getTetradic', () => {
   it('returns colors at 90°, 180°, 270° from original', () => {
     const colors = getTetradic('#ff0000')
     expect(colors).toHaveLength(4)
-    colors.forEach(c => {
+    colors.forEach((c) => {
       expect(c.toHex()).toMatch(/^#[0-9a-f]{6}$/i)
     })
   })
@@ -27,7 +27,7 @@ describe('getTetradic', () => {
 
   it('preserves alpha', () => {
     const colors = getTetradic('rgba(255, 0, 0, 0.5)')
-    colors.forEach(c => {
+    colors.forEach((c) => {
       expect(c.alpha()).toBe(0.5)
     })
   })

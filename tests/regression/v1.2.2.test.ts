@@ -16,7 +16,14 @@ describe('/core entry rejects NaN channels', () => {
 describe('parseGradient angles and directions', () => {
   it("reads deg/grad/rad/turn angles (was: the angle became a color stop named '0.25turn')", () => {
     const parse = (first: string) => parseGradient(`linear-gradient(${first}, red, blue)`)!
-    expect(parse('0.25turn')).toEqual({ type: 'linear', angle: 90, stops: [{ color: 'red', position: 0 }, { color: 'blue', position: 100 }] })
+    expect(parse('0.25turn')).toEqual({
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: 'red', position: 0 },
+        { color: 'blue', position: 100 },
+      ],
+    })
     expect(parse('200grad').angle).toBeCloseTo(180)
     expect(parse(`${Math.PI}rad`).angle).toBeCloseTo(180)
     expect(parse('-45deg').angle).toBe(-45)

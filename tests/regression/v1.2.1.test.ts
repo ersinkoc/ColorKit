@@ -20,9 +20,12 @@ describe('HSV/HWB strings keep alpha', () => {
 
 describe('createGradient keeps alpha', () => {
   it("serialises translucent stops as HEX8 (was: 'transparent' became opaque #000000)", () => {
-    const css = createGradient([{ color: 'transparent', position: 0 }, { color: 'rgba(255, 0, 0, 0.5)', position: 100 }])
+    const css = createGradient([
+      { color: 'transparent', position: 0 },
+      { color: 'rgba(255, 0, 0, 0.5)', position: 100 },
+    ])
     expect(css).toBe('linear-gradient(90deg, #00000000 0%, #ff000080 100%)')
-    expect(parseGradient(css)!.stops.map(s => color(s.color)!.alpha())).toEqual([0, 0.502])
+    expect(parseGradient(css)!.stops.map((s) => color(s.color)!.alpha())).toEqual([0, 0.502])
   })
 })
 

@@ -8,7 +8,7 @@ import type {
   PresetProps,
   EyeDropperProps,
   ColorInput,
-  ColorFormat
+  ColorFormat,
 } from '../types.js'
 import { toColor } from '../core/parse.js'
 import type { ColorPicker } from './picker.js'
@@ -27,7 +27,7 @@ export class PropsGetters {
       role: 'application',
       'aria-label': this.picker.getConfig().ariaLabel || 'Color picker',
       'aria-roledescription': 'color picker',
-      'data-colorkit': ''
+      'data-colorkit': '',
     }
   }
 
@@ -40,11 +40,11 @@ export class PropsGetters {
       'aria-valuetext': `${Math.round(state.saturation)}% saturation, ${Math.round(state.brightness)}% brightness`,
       tabIndex: 0,
       style: {
-        backgroundColor: `hsl(${state.hue}, 100%, 50%)`
+        backgroundColor: `hsl(${state.hue}, 100%, 50%)`,
       },
       onMouseDown: (e: MouseEvent) => this.handleSaturationMouseDown(e),
       onTouchStart: (e: TouchEvent) => this.handleSaturationTouchStart(e),
-      onKeyDown: (e: KeyboardEvent) => this.handleSaturationKeyDown(e)
+      onKeyDown: (e: KeyboardEvent) => this.handleSaturationKeyDown(e),
     }
   }
 
@@ -55,8 +55,8 @@ export class PropsGetters {
       style: {
         left: `${state.saturation}%`,
         top: `${100 - state.brightness}%`,
-        backgroundColor: state.color.toHex()
-      }
+        backgroundColor: state.color.toHex(),
+      },
     }
   }
 
@@ -73,7 +73,7 @@ export class PropsGetters {
       tabIndex: 0,
       onMouseDown: (e: MouseEvent) => this.handleHueMouseDown(e),
       onTouchStart: (e: TouchEvent) => this.handleHueTouchStart(e),
-      onKeyDown: (e: KeyboardEvent) => this.handleHueKeyDown(e)
+      onKeyDown: (e: KeyboardEvent) => this.handleHueKeyDown(e),
     }
   }
 
@@ -83,8 +83,8 @@ export class PropsGetters {
       role: 'presentation',
       style: {
         left: `${(state.hue / 360) * 100}%`,
-        backgroundColor: `hsl(${state.hue}, 100%, 50%)`
-      }
+        backgroundColor: `hsl(${state.hue}, 100%, 50%)`,
+      },
     }
   }
 
@@ -101,7 +101,7 @@ export class PropsGetters {
       tabIndex: 0,
       onMouseDown: (e: MouseEvent) => this.handleAlphaMouseDown(e),
       onTouchStart: (e: TouchEvent) => this.handleAlphaTouchStart(e),
-      onKeyDown: (e: KeyboardEvent) => this.handleAlphaKeyDown(e)
+      onKeyDown: (e: KeyboardEvent) => this.handleAlphaKeyDown(e),
     }
   }
 
@@ -111,8 +111,8 @@ export class PropsGetters {
       role: 'presentation',
       style: {
         left: `${state.alpha * 100}%`,
-        backgroundColor: state.color.toHex()
-      }
+        backgroundColor: state.color.toHex(),
+      },
     }
   }
 
@@ -125,7 +125,7 @@ export class PropsGetters {
       'aria-label': 'Color value',
       onChange: (e: Event) => this.handleInputChange(e),
       onBlur: () => this.handleInputBlur(),
-      onKeyDown: (e: KeyboardEvent) => this.handleInputKeyDown(e)
+      onKeyDown: (e: KeyboardEvent) => this.handleInputKeyDown(e),
     }
   }
 
@@ -135,7 +135,7 @@ export class PropsGetters {
       ref: () => {},
       value: state.inputFormat,
       'aria-label': 'Color format',
-      onChange: (e: Event) => this.handleFormatChange(e)
+      onChange: (e: Event) => this.handleFormatChange(e),
     }
   }
 
@@ -148,7 +148,7 @@ export class PropsGetters {
       'aria-pressed': state.color.equals(c),
       tabIndex: 0,
       style: {
-        backgroundColor: c.toHex()
+        backgroundColor: c.toHex(),
       },
       onClick: () => this.picker.setValue(color),
       onKeyDown: (e: KeyboardEvent) => {
@@ -156,7 +156,7 @@ export class PropsGetters {
           e.preventDefault()
           this.picker.setValue(color)
         }
-      }
+      },
     }
   }
 
@@ -166,7 +166,7 @@ export class PropsGetters {
       'aria-label': 'Pick color from screen',
       disabled: !this.picker.isEyeDropperSupported(),
       // eslint-disable-next-line @typescript-eslint/no-misused-promises -- pickFromScreen() never rejects (failures resolve to null)
-      onClick: () => this.picker.pickFromScreen()
+      onClick: () => this.picker.pickFromScreen(),
     }
   }
 

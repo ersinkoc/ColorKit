@@ -22,13 +22,18 @@ describe('edge cases', () => {
   })
 
   it('generateTints/generateShades with count < 2 return only the base color', () => {
-    expect(generateTints('#123456', 1).map(c => c.toHex())).toEqual(['#123456'])
-    expect(generateShades('#123456', 0).map(c => c.toHex())).toEqual(['#123456'])
-    expect(generateShades('#123456', 2).map(c => c.toHex())).toEqual(['#123456', '#000000'])
+    expect(generateTints('#123456', 1).map((c) => c.toHex())).toEqual(['#123456'])
+    expect(generateShades('#123456', 0).map((c) => c.toHex())).toEqual(['#123456'])
+    expect(generateShades('#123456', 2).map((c) => c.toHex())).toEqual(['#123456', '#000000'])
   })
 
   it('createGradient skips invalid stops; parseGradient rejects unknown functions and unbalanced input', () => {
-    expect(createGradient([{ color: 'nope', position: 0 }, { color: '#fff', position: 100 }])).toBe('linear-gradient(90deg, #ffffff 100%)')
+    expect(
+      createGradient([
+        { color: 'nope', position: 0 },
+        { color: '#fff', position: 100 },
+      ])
+    ).toBe('linear-gradient(90deg, #ffffff 100%)')
     expect(parseGradient('conic-gradient(red, blue)')).toBeNull()
     expect(parseGradient('linear-gradient(red, (blue)')).toBeNull()
   })
