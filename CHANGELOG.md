@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
 ### Fixed
 
 - `@oxog/colorkit/core`: `rgb()` / `new Color()` accepted `NaN` channels and printed `'#NaN0000'`. They now throw a `TypeError` like the main entry.
@@ -135,7 +137,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable ESM exports
 - Zero runtime dependencies
 
-[Unreleased]: https://github.com/ersinkoc/colorkit/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/ersinkoc/colorkit/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/ersinkoc/colorkit/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ersinkoc/colorkit/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/ersinkoc/colorkit/compare/v1.1.1...v1.2.0
 [1.0.1]: https://github.com/ersinkoc/colorkit/compare/v1.0.0...v1.0.1
