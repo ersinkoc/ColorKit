@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-03
+
 ### Fixed
 
 - `blend()` now composites translucent colors as the W3C Compositing spec describes (source-over with both alphas). Before, `normal` ignored the backdrop's alpha (`blend('rgba(255,0,0,0.5)', 'rgba(0,0,255,0)', 'normal')` gave purple instead of half-transparent red) and the other modes ignored both alphas (a fully transparent top layer in `multiply` turned the backdrop into transparent black). Opaque colors blend as before.
@@ -147,7 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable ESM exports
 - Zero runtime dependencies
 
-[Unreleased]: https://github.com/ersinkoc/colorkit/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/ersinkoc/colorkit/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/ersinkoc/colorkit/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ersinkoc/colorkit/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/colorkit/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/ersinkoc/colorkit/compare/v1.2.0...v1.2.1
