@@ -60,4 +60,16 @@ describe('blend', () => {
 
     expect(result.toHex()).toBe(top.toHex())
   })
+
+  it('composites translucent layers with both alphas (W3C source-over)', () => {
+    // A fully transparent top layer leaves the backdrop unchanged
+    expect(blend('rgba(255, 0, 0, 0)', '#0000ff', 'multiply').toHex8()).toBe('#0000ffff')
+    // A half-transparent top layer only half-applies the blend mode
+    expect(blend('rgba(255, 255, 255, 0.5)', '#000000', 'screen').toHex8()).toBe('#808080ff')
+    // A fully transparent backdrop does not tint the top layer
+    expect(blend('rgba(255, 0, 0, 0.5)', 'rgba(0, 0, 255, 0)', 'normal').toHex8()).toBe('#ff000080')
+    expect(blend('rgba(255, 0, 0, 0.5)', 'rgba(0, 0, 255, 0.5)', 'normal').toHex8()).toBe(
+      '#aa0055bf'
+    )
+  })
 })

@@ -10,23 +10,24 @@ export function blend(color1: ColorInput, color2: ColorInput, mode: BlendMode): 
   const c1 = toColor(color1) // top
   const c2 = toColor(color2) // bottom
 
-  // Handle normal mode (alpha compositing)
-  if (mode === 'normal') {
-    const a = c1.alpha()
-    const r = Math.round(c1.red() * a + c2.red() * (1 - a))
-    const g = Math.round(c1.green() * a + c2.green() * (1 - a))
-    const b = Math.round(c1.blue() * a + c2.blue() * (1 - a))
-    // For normal mode, blend alphas using "over" operator
-    const alpha = a + c2.alpha() * (1 - a)
-    return new ColorClass(r, g, b, alpha)
+  // Blend, then composite source-over with both alphas (W3C Compositing spec):
+  // Cs' = (1 - ab) * Cs + ab * B(Cb, Cs), Co = (as * Cs' + ab * Cb * (1 - as)) / ao
+  const as = c1.alpha()
+  const ab = c2.alpha()
+  const ao = as + ab * (1 - as)
+  const channel = (cs: number, cb: number): number => {
+    if (ao === 0) return cb
+    const blended = mode === 'normal' ? cs : (1 - ab) * cs + ab * blendChannel(cb, cs, mode)
+    return Math.round((as * blended + ab * cb * (1 - as)) / ao)
   }
 
   // c1 is the source (top layer), c2 the backdrop (bottom layer)
-  const r = blendChannel(c2.red(), c1.red(), mode)
-  const g = blendChannel(c2.green(), c1.green(), mode)
-  const b = blendChannel(c2.blue(), c1.blue(), mode)
-
-  return new ColorClass(r, g, b, c1.alpha())
+  return new ColorClass(
+    channel(c1.red(), c2.red()),
+    channel(c1.green(), c2.green()),
+    channel(c1.blue(), c2.blue()),
+    ao
+  )
 }
 
 /**
@@ -34,6 +35,7 @@ export function blend(color1: ColorInput, color2: ColorInput, mode: BlendMode): 
  * (https://www.w3.org/TR/compositing-1/#blending), B(Cb, Cs).
  * @param backdrop - backdrop channel (0-255)
  * @param source - source channel (0-255)
+ * @returns blended channel (0-255, unrounded)
  */
 function blendChannel(backdrop: number, source: number, mode: BlendMode): number {
   const cb = backdrop / 255
@@ -89,5 +91,5 @@ function blendChannel(backdrop: number, source: number, mode: BlendMode): number
       result = cs
   }
 
-  return clamp0255(Math.round(result * 255))
+  return clamp0255(result * 255)
 }
