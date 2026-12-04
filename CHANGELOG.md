@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-04
+
 ### Fixed
 
 - `createColorPicker({ defaultAlpha })` only set the alpha slider state: `getValue()` and the input text stayed opaque until the first edit, which then changed the alpha at once. The initial color now carries `defaultAlpha` (clamped to 0-1 like `setAlpha()`).
@@ -154,7 +156,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tree-shakeable ESM exports
 - Zero runtime dependencies
 
-[Unreleased]: https://github.com/ersinkoc/colorkit/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/ersinkoc/colorkit/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/ersinkoc/colorkit/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/ersinkoc/colorkit/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/ersinkoc/colorkit/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ersinkoc/colorkit/compare/v1.2.1...v1.3.0

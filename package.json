@@ -1,6 +1,6 @@
 {
   "name": "@oxog/colorkit",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "description": "Zero-dependency headless color picker and utilities with format conversion and accessibility",
   "type": "module",
   "main": "./dist/index.cjs",
