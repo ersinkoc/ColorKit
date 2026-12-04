@@ -23,6 +23,7 @@ export class ColorPicker {
   private _container: HTMLElement | null = null
   private _isDragging = false
   private _dragArea: 'saturation' | 'hue' | 'alpha' | null = null
+  private _destroyed = false
 
   constructor(config: ColorPickerConfig = {}) {
     this._config = { ...config }
@@ -30,7 +31,12 @@ export class ColorPicker {
 
     // Initialize state
     const defaultColor = this._config.value || this._config.defaultValue || '#ff0000'
-    const color = toColor(defaultColor)
+    const defaultAlpha = this._config.defaultAlpha
+    // defaultAlpha applies to the initial color, not only to the alpha slider state
+    const color =
+      defaultAlpha === undefined
+        ? toColor(defaultColor)
+        : toColor(defaultColor).setAlpha(Math.max(0, Math.min(1, defaultAlpha)))
 
     const rgb = color.toRgb()
     const hsv = rgbToHsv(rgb)
@@ -40,7 +46,7 @@ export class ColorPicker {
       hue: hsv.h,
       saturation: hsv.s,
       brightness: hsv.v,
-      alpha: this._config.defaultAlpha ?? color.alpha(),
+      alpha: color.alpha(),
       inputValue: color.toString(this._config.inputFormat || 'hex'),
       inputFormat: this._config.inputFormat || 'hex',
       isDragging: false,
@@ -101,8 +107,7 @@ export class ColorPicker {
     this._state.alpha = c.alpha()
     this._state.inputValue = c.toString(this._state.inputFormat)
 
-    this.emit('change', c)
-    this._config.onChange?.(c)
+    this.notifyChange(c)
   }
 
   // ============ COMPONENT CONTROL ============
@@ -261,6 +266,7 @@ export class ColorPicker {
   // ============ CLEANUP ============
 
   destroy(): void {
+    this._destroyed = true
     this.unmount()
     this._listeners.clear()
   }
@@ -279,8 +285,17 @@ export class ColorPicker {
     this._state.color = new ColorClass(rgb.r, rgb.g, rgb.b, rgb.a)
     this._state.inputValue = this._state.color.toString(this._state.inputFormat)
 
-    this.emit('change', this._state.color)
-    this._config.onChange?.(this._state.color)
+    this.notifyChange(this._state.color)
+  }
+
+  /**
+   * A destroyed picker notifies nobody: work that finishes after destroy()
+   * (an open EyeDropper, a late pointer event) must not reach `onChange`.
+   */
+  private notifyChange(color: ColorPickerState['color']): void {
+    if (this._destroyed) return
+    this.emit('change', color)
+    this._config.onChange?.(color)
   }
 }
 

@@ -135,4 +135,34 @@ describe('ColorPicker lifecycle', () => {
   it('throws a descriptive error for an invalid initial value', () => {
     expect(() => createColorPicker({ value: 'nope' })).toThrow('Invalid color: nope')
   })
+
+  it('applies defaultAlpha to the initial color', () => {
+    const picker = createColorPicker({ value: '#ff0000', defaultAlpha: 0.5, inputFormat: 'rgba' })
+    expect(picker.getValue().alpha()).toBe(0.5)
+    expect(picker.getState().inputValue).toBe('rgba(255, 0, 0, 0.5)')
+    picker.setHue(120)
+    expect(picker.getValue().alpha()).toBe(0.5)
+  })
+
+  it('does not call onChange for an EyeDropper pick that completes after destroy()', async () => {
+    let release!: (result: { sRGBHex: string }) => void
+    const opened = new Promise<{ sRGBHex: string }>((resolve) => {
+      release = resolve
+    })
+    vi.stubGlobal('window', {
+      EyeDropper: class {
+        open() {
+          return opened
+        }
+      },
+    })
+    const onChange = vi.fn()
+    const picker = createColorPicker({ value: '#ff0000', onChange })
+    const pick = picker.pickFromScreen()
+    picker.destroy()
+    release({ sRGBHex: '#123456' })
+    await pick
+    picker.setHue(120)
+    expect(onChange).not.toHaveBeenCalled()
+  })
 })

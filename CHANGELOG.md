@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `createColorPicker({ defaultAlpha })` only set the alpha slider state: `getValue()` and the input text stayed opaque until the first edit, which then changed the alpha at once. The initial color now carries `defaultAlpha` (clamped to 0-1 like `setAlpha()`).
+- A destroyed color picker still called `onChange`: an EyeDropper pick that finished after `destroy()` (for example after the component unmounted) applied the color and notified. After `destroy()` the picker no longer calls `onChange` or `change` listeners.
+
 ## [1.3.2] - 2026-12-03
 
 ### Fixed
